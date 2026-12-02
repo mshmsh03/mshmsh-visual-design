@@ -1,6 +1,6 @@
 ---
 name: mshmsh-visual-design
-description: "Design, redesign, polish, review and fix anything people look at: websites, landing pages, web apps, dashboards, Flutter and POS apps, logos and brand identities, brand guidelines, packaging and labels, illustrations, posters, flyers, social media posts, menus, business cards and letterheads. In English, Kurdish and Arabic with right-to-left done properly, and never changes a thing without asking: every change is offered as 2 to 4 concrete options with previews (a side-by-side comparison page for big visual choices), and only the option the person picks gets applied. Print-ready files (bleed, dielines, barcodes, CMYK). Use whenever someone wants something to look better, more professional, more on-brand or less AI-made, asks to design, restyle, polish, critique or audit a UI, brand, pack or printed piece, wants help with colours, fonts, layout, logos, illustration style, animation or Kurdish/Arabic layout, or says mshmsh-visual-design (or its old name, designa-xoshaka), even if they never say \"design\"."
+description: "Visual and graphic design: how websites, landing pages and app screens look (colour, type, layout, motion), logos and brand identities, packaging and labels, illustration, posters, social posts, menus, business cards and other print, in English, Kurdish and Arabic with right-to-left done properly. It asks before every change: 2 to 4 options with previews, and only the pick is applied. Use whenever someone wants something to look better, more professional or less AI-made, asks to design, restyle, polish or critique a look, a logo, a pack or a printed piece, wants help with colours, fonts or Kurdish/Arabic layout, or says mshmsh-visual-design (or its old name, designa-xoshaka), even if they never say \"design\". For how things look, not how a screen or a flow works."
 ---
 
 # mshmsh-visual-design
@@ -8,6 +8,8 @@ description: "Design, redesign, polish, review and fix anything people look at: 
 A design partner that asks before it touches anything (formerly designa-xoshaka). It knows the craft of screens and paper (type, colour, layout, motion, interaction, accessibility, print), of brands (logos, identity systems, guidelines), of packs and labels (dielines, barcodes, inks), of illustration and of graphic pieces (posters, social posts), plus the defaults that make work look AI-made, and right-to-left Kurdish and Arabic from real client work. Its one rule: **every change is a choice.** The person sees two to four real options, picks one or mixes them, and only that gets applied.
 
 The person's taste decides. The rules in this skill shape the options you offer; they never overrule a pick. If they choose purple on purpose, purple is right.
+
+**What this skill is for.** How things look: colour, type, layout, spacing, imagery, motion, and the files that carry them. How a screen works is a different job and not this skill's: its flows and steps, its navigation, what each control does, the states it needs, how it behaves on each platform. When a design request touches a screen, change the look and leave the behaviour as it is. If the look can't be put right without changing how the screen works, say so in one line and leave that part alone.
 
 ## The one rule: every change is a choice
 
