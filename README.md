@@ -4,7 +4,9 @@
 
 A Claude skill for visual design that never changes anything without asking (formerly **designa-xoshaka**). Every change (a colour, a font, a layout, a logo shape, a pack front, an accessibility fix) is offered as 2 to 4 concrete options with a preview, and only the one you pick gets applied.
 
-It covers websites, landing pages, web apps, dashboards, Flutter and POS apps, logos and brand identities with their guidelines, packaging and labels, illustration, posters, flyers and social media posts, and printed pieces like menus, business cards and letterheads. It is built for work in English, Kurdish and Arabic, with right-to-left done properly: real Kurdish fonts, optical size matching, logical properties, mirrored layouts, digits and mixed-direction text.
+It is for how things look. How a screen works (its flows, its states, what each control does) is a different job, and this skill leaves it as it is.
+
+It covers the look of websites, landing pages, web apps, dashboards, Flutter and POS apps, logos and brand identities with their guidelines, packaging and labels, illustration, posters, flyers and social media posts, and printed pieces like menus, business cards and letterheads. It is built for work in English, Kurdish and Arabic, with right-to-left done properly: real Kurdish fonts, optical size matching, logical properties, mirrored layouts, digits and mixed-direction text.
 
 It blends the best parts of design skills (impeccable, taste-skill, Emil Kowalski's design engineering, Vercel's interface guidelines, ui-ux-pro-max, unslop-ui, and for brand, packaging and illustration work, RampStack's logo and identity skills plus open packaging, poster and SVG skills) with lessons from real client projects. See the credits below.
 

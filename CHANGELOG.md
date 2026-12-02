@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 (2026-12-02)
+
+- The skill now says what it is for: how things look. How a screen works (flows, navigation, what each control does, its states, platform behaviour) is left as it is, and Claude says so in one line when a look can't be fixed without changing it.
+- A shorter description (772 characters, down from 1,017 of the 1,024 allowed), so Claude picks this skill for requests about looks and not for requests about how a screen works.
+
 ## 2.0.0 (2026-11-20)
 
 Extended to brand identity, packaging, illustration and graphic design after studying the open skills for each, then renamed from designa-xoshaka to mshmsh-visual-design.
