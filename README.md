@@ -12,9 +12,20 @@ It blends the best parts of design skills (impeccable, taste-skill, ui-ux-pro-ma
 
 ## Install
 
-**Claude app:** download [mshmsh-visual-design.zip](https://github.com/mshmsh03/mshmsh-visual-design/releases/download/latest/mshmsh-visual-design.zip) and upload it in your skill settings. To update, upload the new zip in place of the old one. Comparison pages, the logo sheet, the pack mockup and the scripts need Claude Code (or any computer with Node.js and Python).
+**Claude app, updating itself:** go to Customize > Plugins > Add > Add marketplace, enter `mshmsh03/mshmsh-skills`, turn on Sync automatically, and install mshmsh-visual-design from it. Every new version arrives by itself. It shows up as `mshmsh-visual-design:mshmsh-visual-design`. If you uploaded the zip before, delete that copy so the skill doesn't load twice.
 
-**Claude Code (full version with scripts):**
+**Claude Code, as a plugin that updates itself:**
+
+```bash
+claude plugin marketplace add mshmsh03/mshmsh-skills
+claude plugin install mshmsh-visual-design@mshmsh-skills
+```
+
+Then turn on updates once: type `/plugin`, open the Marketplaces tab, pick mshmsh-skills and turn auto-update on (it is off by default for marketplaces outside Anthropic's). Without it, `claude plugin update mshmsh-visual-design@mshmsh-skills` gets the newest version. Use the plugin or the plain skill below, not both.
+
+**Claude app, by hand:** download [mshmsh-visual-design.zip](https://github.com/mshmsh03/mshmsh-visual-design/releases/download/latest/mshmsh-visual-design.zip) and upload it in your skill settings. To update, upload the new zip in place of the old one. Comparison pages, the logo sheet, the pack mockup and the scripts need Claude Code (or any computer with Node.js and Python).
+
+**Claude Code, as a plain skill (full version with scripts):**
 
 ```bash
 npx skills add mshmsh03/mshmsh-visual-design

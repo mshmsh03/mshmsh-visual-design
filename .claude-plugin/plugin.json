@@ -1,0 +1,20 @@
+{
+  "name": "mshmsh-visual-design",
+  "description": "Graphic design that asks before every change: logos and brand identities, packaging and labels, illustration, posters, social posts and print, in English, Kurdish and Arabic.",
+  "author": {
+    "name": "mshmsh03",
+    "url": "https://github.com/mshmsh03"
+  },
+  "homepage": "https://github.com/mshmsh03/mshmsh-visual-design",
+  "repository": "https://github.com/mshmsh03/mshmsh-visual-design",
+  "license": "MIT",
+  "keywords": [
+    "graphic-design",
+    "logo",
+    "branding",
+    "packaging",
+    "print",
+    "kurdish",
+    "arabic"
+  ]
+}
