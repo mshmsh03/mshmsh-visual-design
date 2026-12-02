@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2026-12-02)
+
+- The repo is also a Claude plugin (`.claude-plugin/plugin.json`), listed in the marketplace `mshmsh03/mshmsh-skills`. Added there in the Claude app with Sync automatically on, the skill updates itself on every change to main, with no zip to upload; in Claude Code it updates with the marketplace's auto-update. The plugin file sets no version on purpose: each commit is then a new version, so every change reaches people. The zip and `npx skills add` still work.
+
 ## 3.0.0 (2026-12-02)
 
 Graphic design only. Websites, apps and other software screens are no longer this skill's job, neither how they look nor how they work. Asked to restyle a site or an app, it says so in one line and stops. Graphic pieces for a product (its logo, app icon, illustrations, a post announcing it) are still in scope.
