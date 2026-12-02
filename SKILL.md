@@ -31,7 +31,7 @@ Read `references/choices.md` before the first question. The short version:
 - `references/catalogs.md`: raw material for options: style families, palettes by trade, type pairings, Arabic-script fonts, landing-page patterns.
 - `references/craft.md`: type, colour, layout and spacing, depth, imagery, icons and interface copy, with concrete numbers. Read it when making options and when reviewing.
 - `references/motion.md`: anything that moves or responds (press, hover, open, enter, page load), with durations, easings and when not to animate.
-- `references/review.md`: the critique score, the audit checklists, the AI-look tells, and how findings become decision cards.
+- `references/review.md`: the look score, the audit checklists, the AI-look tells, and how findings become decision cards.
 - `references/rtl-kurdish-arabic.md`: whenever Kurdish or Arabic is involved, which is most of the time.
 - `references/stacks.md`: where tokens live and how to theme Next.js + Tailwind + shadcn, plain HTML, and Flutter.
 - `references/print.md`: menus, business cards, letterheads and flyers, plus the print basics every printed piece uses (bleed, type on paper, building and checking PDFs).
@@ -83,7 +83,7 @@ Turn the direction, or the review findings, into an ordered list of decisions, b
 For each decision: options, preview, ask, apply exactly, re-render and verify, show, log. Batch up to four independent decisions per round and show progress ("Decision 3 of 9"). When you build a picked option from scratch, build it to the quality floor (semantic HTML, visible focus, alt text, 4.5:1 contrast, reduced motion, no sideways scroll at 390). That is part of building it, not an extra. A logo candidate passes the logo-sheet tests before it becomes an option (`identity.md` section 5); a pack front is checked at shelf distance and as a phone thumbnail (`packaging.md` section 4).
 
 ### 7. Review before hand-off
-Score the result with the critique in `review.md`, run `design_scan.py` again on code, and walk the checklists, including the one at the end of `identity.md`, `packaging.md`, `illustration.md` or `graphic.md` for those pieces. Offer every finding as a choice (multiSelect works well for mechanical fixes). Fix nothing silently. Verify a finding before offering it: critiques have been wrong (an `alt=""` on a decorative image is correct).
+Score the look with `review.md`, run `design_scan.py` again on code, and walk the checklists, including the one at the end of `identity.md`, `packaging.md`, `illustration.md` or `graphic.md` for those pieces. Offer every finding as a choice (multiSelect works well for mechanical fixes). Fix nothing silently. Verify a finding before offering it: critiques have been wrong (an `alt=""` on a decorative image is correct).
 
 ### 8. Hand-off
 - Final screenshots at 390 and 1440 per language, or final exports per size and per variant, with paths.

@@ -41,7 +41,7 @@ Restart Claude Code, then type `/mshmsh-visual-design`, or just ask for design h
 3. **Directions** (for new work and redesigns). It deals three directions that differ in structure, not just colour, and grounds each in what only this client has. Logos first differ in architecture (wordmark, letter symbol, seal...), packs in the structure of the front shown as a range, illustration in style family, posters in layout. They are built as real mockups and shown side by side in your browser, next to the current version.
 4. **One decision at a time.** Every change becomes a question with 2 to 4 options. Each option has a preview, its cost, and a recommendation.
 5. **Only what you pick.** The picked option is applied, re-rendered to prove it worked, and logged in `DESIGN.md`. Things you decline are remembered and never offered again.
-6. **Review.** A usability score out of 40 and a technical audit out of 20 for interfaces, and domain checklists for logos, packs, illustration and graphic pieces, with every finding offered as a choice, never fixed silently.
+6. **Review.** A look score out of 20 (hierarchy, type, colour, layout, and how specific it is to the client) and a technical audit out of 20 for interfaces, and domain checklists for logos, packs, illustration and graphic pieces, with every finding offered as a choice, never fixed silently.
 
 Say "you decide" to hand a decision back, mix options ("A's colours with C's type"), or answer "not nice" to go back and get fresh options.
 
@@ -78,7 +78,7 @@ The brand, packaging, illustration and graphic additions (November 2026) were ch
 | `references/directions.md` | Making options that really differ: inventory, dealing, option cards, ruts to avoid |
 | `references/craft.md` | Type, colour, layout, surfaces, imagery, words, states, app screens, persuasive pages |
 | `references/motion.md` | When to animate, easing and durations, recipes, Flutter, option sets |
-| `references/review.md` | The /40 critique, the /20 audit, AI-look tells (including logos, packs, illustration and posters), the quality checklist |
+| `references/review.md` | The look score (/20), the technical audit (/20), AI-look tells (including logos, packs, illustration and posters), the quality checklist |
 | `references/rtl-kurdish-arabic.md` | Fonts, sizing, mirroring, numbers, Word and PDF traps, Flutter locales |
 | `references/stacks.md` | Where decisions live in Next.js + Tailwind + shadcn, plain HTML and Flutter |
 | `references/print.md` | Bleed, sizes, type on paper, building and checking print files, Canva exports |
