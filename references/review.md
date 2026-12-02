@@ -1,12 +1,12 @@
-# Review: critique, audit and the AI-look tells
+# Review: the look score, the audit and the AI-look tells
 
 A review finds things and offers them. It never fixes anything by itself. Every finding ends as a decision card (see `choices.md`).
 
 ## Contents
 1. How a review runs
-2. The critique score (/40)
+2. The look score (/20)
 3. Severity
-4. Personas and cognitive load
+4. Visual load
 5. The technical audit (/20)
 6. The AI-look tells
 7. Quality-floor checklist
@@ -21,35 +21,31 @@ A review finds things and offers them. It never fixes anything by itself. Every 
 
 1. **Capture first.** Take screenshots at 390 and 1440, in every language (and dark mode if it exists), with `scripts/shoot.mjs --full`. Judge the screenshots, not the code: you will read your own intentions into code.
 2. **Scan.** Run `scripts/design_scan.py`, then `scripts/glyph_check.py --scan` if there are fonts, and `scripts/contrast.py` for any colour pair in doubt.
-3. **Critique** (section 2) and **audit** (section 5), with the tells (section 6) and the checklist (section 7).
+3. **Look score** (section 2), **visual load** (section 4) and **audit** (section 5), with the tells (section 6) and the checklist (section 7).
 4. **Verify every finding before offering it.** Critiques have been wrong before: centred flex-wrap was fine, and `alt=""` on a decorative image is correct. A defect on one page is usually systemic, so when asked to check everything, check every page, not a sample.
 5. **Report, then ask** (section 10). Be bounded: one batched inspection, one round of picked fixes, one confirming capture. Don't loop on your own.
 
-## 2. The critique score (/40)
+## 2. The look score (/20)
 
-This is the score used in earlier reviews (26/40, then 28/40), so keep it comparable. Score Nielsen's ten heuristics from 0 to 4 each. 4 means genuinely excellent; most real interfaces land between 20 and 32.
+This skill judges how the work looks, so the critique scores the look. Five parts, 0 to 4 each. 4 means genuinely excellent; most real work lands between 10 and 16.
 
-| # | Heuristic | 0 | 4 | Look for |
+| # | Part | 0 | 4 | Look for |
 |---|---|---|---|---|
-| 1 | Visibility of system status | no feedback, guessing | every action confirms, progress visible | loaders, save/delete confirmation, where am I, inline validation |
-| 2 | Match with the real world | jargon | the user's own words | trade words, logical order, recognisable icons, their language |
-| 3 | User control and freedom | trapped | undo, cancel, back everywhere | undo, cancel on forms and dialogs, clear filters, a way home |
-| 4 | Consistency and standards | stitched-together | predictable | same word and same result for the same thing, platform conventions |
-| 5 | Error prevention | no guardrails | errors nearly impossible | constrained inputs, confirm or undo destructive actions, defaults |
-| 6 | Recognition over recall | memorise everything | everything visible | visible options, labelled icons, recent items |
-| 7 | Flexibility and efficiency | one rigid path | shortcuts for experts | shortcuts, bulk actions, favourites, fewer taps per item |
-| 8 | Aesthetic and minimalist design | everything competes | every element earns its place | clear hierarchy, purposeful colour, only what's needed |
-| 9 | Error recovery | cryptic codes | says what and how to fix, keeps work | plain language, near the field, form not wiped |
-| 10 | Help and documentation | none | the right hint at the right moment | contextual help, empty states that teach |
+| 1 | Hierarchy | everything competes | the main thing and the main action read first | one focal point per screen or piece, a clear order of reading, 5 text sizes or fewer, the call to action seen without hunting |
+| 2 | Type | defaults, mismatched | a deliberate pairing, set with care | the pairing and its reason, sizes on a scale, line length, line height, Kurdish and Arabic faces matched in size and weight to the Latin |
+| 3 | Colour | random or default | a palette grown from the subject, used with purpose | contrast (4.5:1 for text), one accent used on purpose, neutrals chosen, both themes designed where there are two |
+| 4 | Layout and spacing | crowded or uneven | a grid you can feel, even and calm | equal outer margins, consistent spacing steps, alignment, grouping that matches the content, no near-empty or overfull areas |
+| 5 | Specific to this client | interchangeable | authored for this client | cover the logo: could a competitor use it as is? Real content and photos, no AI-look tells (section 6) |
 
-**Bands:** 36 to 40 excellent · 28 to 35 good · 20 to 27 acceptable · 12 to 19 poor · 0 to 11 critical.
-**Not applicable:** on a landing page or portfolio, heuristics 7 and 10 may be n/a (give a one-line reason). Then score out of 4 × the number scored (e.g. 24/32 = 75%), read the band by percentage (90/70/50/30%), and never print /40 over a partial set.
+**Bands:** 18 to 20 excellent · 14 to 17 good · 10 to 13 acceptable · 6 to 9 poor · 0 to 5 critical.
+
+**Earlier reviews** gave a usability score out of 40. How a screen works is not part of this skill, so don't compare the look score with those numbers. Start a new series.
 
 Alongside the number, give two plain verdicts:
 - **Specific or interchangeable?** "Authored for this product, or could a competitor's logo sit on it?" Cover the logo and check.
 - **What a stranger gets in 5 seconds:** what it is, who it's for, what to do next.
 
-Things that cap the design quality, whatever the heuristic score (say them plainly): a 3+ line headline, unequal outer margins, two or more near-empty screens, small grey text, placeholder or invented content, a blank band from a failed reveal, no real first-screen action on a page whose job is an action.
+Things that cap the look, whatever the score (say them plainly): a 3+ line headline, unequal outer margins, two or more near-empty screens, small grey text, placeholder or invented content, a blank band from a failed reveal, no visible first-screen action on a page whose job is an action.
 
 ## 3. Severity
 
@@ -62,21 +58,16 @@ Things that cap the design quality, whatever the heuristic score (say them plain
 
 Tie-break: "would someone contact support about this?" If yes, it's at least P1. Not everything can be P0.
 
-## 4. Personas and cognitive load
+## 4. Visual load
 
-Walk 2 or 3 of these through the real screens. Report what broke for them, not the profile.
+Judge how much the eye has to do on each screen or piece, not how the task works:
+- one focus per screen or panel, and the eye knows where to go next
+- related things grouped, with space between the groups larger than inside them
+- chunks of 4 or fewer before a visual break
+- 4 or fewer equally loud elements competing for attention
+- decoration never louder than the content
 
-| Persona | Tests |
-|---|---|
-| Expert (a cashier at hour six) | core task in seconds, taps per item, shortcuts, bulk actions, no animation in the way |
-| First-timer | first action obvious in 5 seconds, labelled icons, back/undo everywhere |
-| Accessibility | keyboard only, visible focus, alt text, 4.5:1, state changes announced, 200% zoom |
-| Stress tester | 0 and 1,000 items, long Kurdish names, emoji, paste, refresh mid-flow, offline |
-| Phone user | thumb zone, 44/48px targets, interruptions, slow network, the keyboard open |
-
-Landing pages: first-timer, stress tester, phone. Tills and dashboards: expert, accessibility. Checkout and forms: phone, stress tester, first-timer.
-
-**Cognitive load:** one focus per screen, chunks of 4 or fewer, clear grouping and hierarchy, one decision at a time, 4 or fewer visible options per decision, nothing to remember across screens, advanced things one level deeper. 0 to 1 failures is low load, 2 to 3 moderate, 4+ high.
+0 to 1 failures is a calm page, 2 to 3 busy, 4+ crowded. Check it at the real sizes: a phone at 390, a desktop at 1440, a poster across the room, a post as a phone thumbnail.
 
 ## 5. The technical audit (/20)
 
@@ -129,7 +120,7 @@ Write the report first, then ask. A structured question can hide text written al
 
 ```
 Review: <surface>, <date>
-Score: 28/40 (good). Audit: 15/20.
+Look: 14/20 (good). Audit: 15/20.
 Specific or interchangeable: <one line>
 5-second test: <what a stranger gets>
 What's working: <2-3 items, with why>
@@ -144,11 +135,11 @@ Then the decision cards:
 - **One question per real design choice,** with 2 to 4 ways to fix it (sketch or before/after in the preview), plus "Keep as is".
 - **Mechanical fixes** (alt text, focus rings, `…`) as a multiSelect checklist, one fix per option.
 - Record unticked or skipped findings under Declined in DESIGN.md, and never raise them again unless asked.
-- After the picked fixes, capture again and give the new score next to the old ones: "26 → 28 → 31 /40".
+- After the picked fixes, capture again and give the new score next to the old ones: "12 → 15 → 17 /20".
 
 ## 11. Brand, pack, illustration and graphic pieces
 
-The /40 critique is for interfaces. For these pieces, walk the checklist at the end of the matching file (`identity.md` section 11, `packaging.md` section 13, `illustration.md` section 11, `graphic.md` section 10), look for these tells, and use the same severity levels (section 3) and report format (section 10):
+The look score works for every piece. For these pieces, also walk the checklist at the end of the matching file (`identity.md` section 11, `packaging.md` section 13, `illustration.md` section 11, `graphic.md` section 10), look for these tells, and use the same severity levels (section 3) and report format (section 10):
 
 - **Logos:** a generic object for the category (coffee bean, tooth, house roof, leaf, chef's hat, globe), a letter in a circle presented as a symbol, gradients or gloss in the master mark, three metaphors in one symbol, a mark that only works in colour, an invented "since" year, a Kurdish name set in a fallback font next to a crafted Latin wordmark.
 - **Packs:** designed on a mockup and never checked on the dieline, the category default (every honey jar gets a bee and a hexagon on cream; every organic pack gets kraft and a green leaf), fake craft textures, claims without the plain product name, legal text in light grey or over a picture, a barcode squeezed into a corner, over a pattern or across a fold.

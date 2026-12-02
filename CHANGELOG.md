@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-02)
+
+The review scores how the work looks, not how a screen works.
+
+- The usability score out of 40 (Nielsen's ten heuristics) is replaced by a look score out of 20: hierarchy, type, colour, layout and spacing, and how specific the work is to the client, 0 to 4 each, with bands. It works for every piece, not only interfaces. Earlier /40 scores measured something else, so a new series starts.
+- The personas, who walked tasks through the screens, are replaced by a visual-load check (one focus, grouping, how many things compete), judged at the real sizes.
+- The two plain verdicts (specific or interchangeable, the 5-second test), the things that cap the look, the technical audit (/20), the AI-look tells and the checklists are unchanged.
+
 ## 2.0.1 (2026-12-02)
 
 - The skill now says what it is for: how things look. How a screen works (flows, navigation, what each control does, its states, platform behaviour) is left as it is, and Claude says so in one line when a look can't be fixed without changing it.
