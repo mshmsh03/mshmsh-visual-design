@@ -99,7 +99,7 @@ Choose the route with the person; it's part of the option's cost.
 
 ## 8. Icons and spot illustrations
 
-- Icons follow `craft.md` section 6: one set, one stroke weight, sized by token. Custom icons sit on a 24 px grid with about 2 px padding, one or two paths each, `currentColor` fills.
+- Icons follow `craft.md` section 6: one set, one stroke weight, one size per role. Custom icons sit on a 24 px grid with about 2 px padding, one or two paths each, `currentColor` fills.
 - Spot illustrations (empty states, onboarding, packs' side panels) use the style sheet at the "spot" detail level: three to five shapes, no tiny details, readable at 120 to 200 px.
 - Mirror directional icons and spot scenes in right-to-left layouts.
 

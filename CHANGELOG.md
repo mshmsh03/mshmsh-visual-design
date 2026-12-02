@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.0 (2026-12-02)
+
+Graphic design only. Websites, apps and other software screens are no longer this skill's job, neither how they look nor how they work. Asked to restyle a site or an app, it says so in one line and stops. Graphic pieces for a product (its logo, app icon, illustrations, a post announcing it) are still in scope.
+
+- Removed: `references/stacks.md` (theming Next.js, Tailwind and Flutter), `references/motion.md` (interface motion) and `scripts/design_scan.py` (a scanner for website and app code).
+- `craft.md`: the sections on interface words, states and interaction, app screens, dashboards and tills, and landing pages are gone. Its modes are now Persuade, Read and Show, for pieces. Type sizes are given for print, and the CSS type scale is gone.
+- `review.md`: the technical audit (/20), the web quality-floor checklist, worst-case screen data and the motion review are gone. The look score, visual load, the AI-look tells and the checklists stay, renumbered (the tells are now section 5).
+- `catalogs.md`: the landing-page patterns, the POS and dashboard palettes and the screen-only style families are gone. `rtl-kurdish-arabic.md`: the web and Flutter setup sections are gone.
+- `deal.py` deals only print, identity, packaging, illustration and graphic directions (49 of them); the 31 website and app directions are gone.
+- `choices.md`, `directions.md` and the DESIGN.md template use graphic examples instead of buttons and screens.
+- Test tasks: the landing-page redesign, the POS checkout polish and the button tweak are gone; a new one checks that a website request is declined.
+
 ## 2.1.0 (2026-12-02)
 
 The review scores how the work looks, not how a screen works.

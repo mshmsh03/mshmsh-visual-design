@@ -1,6 +1,6 @@
 # Directions: options that differ for real
 
-A model asked for three directions returns the category default three times: the cafe gets cream and serif, the startup gets purple, the dashboard gets white cards. This file is how to avoid that, so the person chooses between real alternatives grown from their own project.
+A model asked for three directions returns the category default three times: the cafe gets cream and serif, the startup gets purple, the honey jar gets a bee. This file is how to avoid that, so the person chooses between real alternatives grown from their own project.
 
 ## Contents
 1. Refine or depart?
@@ -22,7 +22,7 @@ A model asked for three directions returns the category default three times: the
 - **Depart:** a new look. Only when the person says "redesign", "from scratch", "completely different", or when there is nothing yet.
 - **Unsure means refine.** A wrong refine costs three similar on-brand options (recoverable). A wrong departure costs three off-brand ones (trust lost).
 
-Before refining, write the **identity lock**: one sentence of what is actually on screen, in real values. For example: "Dark #0B0F19 ground, one purple-to-blue gradient accent, Inter 400/800, centred stacks, 16px radius everywhere, three emoji feature cards." Take it from DESIGN.md, then CSS variables, then computed styles. Every refinement option must still read as the same brand beside the others.
+Before refining, write the **identity lock**: one sentence of what is actually on the piece, in real values. For example: "Dark #0B0F19 ground, one purple-to-blue gradient accent, Inter 400/800, centred stacks, 16px radius everywhere, three emoji icons." Take it from DESIGN.md, then the brand guide, then the files themselves. Every refinement option must still read as the same brand beside the others.
 
 ## 2. The inventory: what only this client has
 
@@ -37,16 +37,16 @@ Before any direction, list 8 to 12 things only this client has. Read them from t
 - its own artwork, logo shapes and photographs
 - its languages, and which one leads
 
-Then write the **idea sentence**: "On this page, [one item from the inventory] becomes [the device]." For example: "On this page, the counter's price board becomes the whole menu: one size switch reprices everything."
+Then write the **idea sentence**: "On this piece, [one item from the inventory] becomes [the device]." For example: "On this page, the counter's price board becomes the whole menu: one size switch reprices everything."
 
 **Competitor test:** swap in the nearest competitor. If the sentence still works ("a cup of coffee becomes the hero"), it's a category idea, not theirs. Dig again.
 
 ## 3. Dealing directions and grounding them
 
-1. **Name the rut first:** the page this category always ships, and its predictable opposite. Neither is an option, unless the person asks for it.
-2. **Deal:** `python scripts/deal.py --kind page|app|print|identity|packaging|illustration|graphic --sector <their trade> --have <what really exists> [--tone <tone>]`. It deals 3 directions from different families, filtered by the assets they have, and skips the ones dealt recently. Don't redeal because a card feels unfamiliar; redeal only when a card can't work (`--exclude <id>`) and say why.
+1. **Name the rut first:** the piece this category always ships, and its predictable opposite. Neither is an option, unless the person asks for it.
+2. **Deal:** `python scripts/deal.py --kind print|identity|packaging|illustration|graphic --sector <their trade> --have <what really exists> [--tone <tone>]`. It deals 3 directions from different families, filtered by the assets they have, and skips the ones dealt recently. Don't redeal because a card feels unfamiliar; redeal only when a card can't work (`--exclude <id>`) and say why.
 3. **Ground each card** in the inventory: the idea sentence, the client's real colours and fonts (or chosen ones with a reason), the real content. A dealt card is a structure; the client's world fills it.
-4. **Lock what's fixed.** Brand colours, brand fonts and the logo stay in every option unless the person opens them up. Then the options differ in structure, density, hierarchy and motion, not in brand.
+4. **Lock what's fixed.** Brand colours, brand fonts and the logo stay in every option unless the person opens them up. Then the options differ in structure, density and hierarchy, not in brand.
 5. **Add the person's own idea** if they gave one: it takes a slot.
 6. **The classic option.** One option may be "the category standard, done really well" when the client is conservative (contractors, official letters, formal companies have asked for exactly this). Label it honestly as the safe choice, and don't recommend it by default.
 
@@ -56,11 +56,10 @@ Every option gets the same anatomy, at the same fidelity, so none wins by being 
 
 ```
 A. <Name>  (Recommended)
-   Idea:      On this page, <inventory item> becomes <device>.
-   Layout:    <first screen in one sentence + an ASCII sketch>
+   Idea:      On this piece, <inventory item> becomes <device>.
+   Layout:    <the piece in one sentence + an ASCII sketch>
    Colour:    <strategy> · 4-6 hex with roles (contrast computed)
    Type:      <Latin face/weight> + <Kurdish face/weight, size factor>
-   Motion:    <the one moment, or "still">
    Memorable: <the one thing someone would describe an hour later>
    Cost:      <honest risk: what it needs, what it gives up, how familiar it is>
 ```
@@ -118,7 +117,7 @@ Offer type as **pairs across scripts**, matched by voice and weight, never a Lat
 | Voice | Latin (examples) | Kurdish / Arabic (verify with glyph_check.py) |
 |---|---|---|
 | Heavy, loud food brand | Montserrat Black/ExtraBold (if the brand's), Anton, Archivo ExtraCondensed, Bricolage Grotesque 800 | UniSIRWAN Adelle ExtraBold (brand-licensed), Noto Kufi Arabic Black |
-| Calm, precise, app UI | IBM Plex Sans, Hanken Grotesk, Public Sans, Switzer | IBM Plex Sans Arabic, Noto Sans Arabic, Vazirmatn |
+| Calm, precise, data and price lists | IBM Plex Sans, Hanken Grotesk, Public Sans, Switzer | IBM Plex Sans Arabic, Noto Sans Arabic, Vazirmatn |
 | Formal, corporate | Libre Franklin, Source Serif 4 + Source Sans 3, Albert Sans | UniSIRWAN Somar/Ping (brand-licensed), Noto Naskh Arabic, IBM Plex Sans Arabic |
 | Warm, rounded, friendly | Nunito (as the brand's), Figtree, Chillax | Zain-style rounded faces (check the joins by eye), Vazirmatn |
 | Editorial, reading | Literata, Newsreader, EB Garamond | Noto Naskh Arabic, Vazirmatn for text + Noto Kufi Arabic for headings |
@@ -130,16 +129,15 @@ Overexposed defaults (Inter, Roboto, Poppins, Geist, Space Grotesk; Instrument S
 Recognise these when they appear in your own options, and replace them with something from the inventory:
 - **Cafe, bakery, anything warm:** cream ground + serif display + terracotta/sage accent.
 - **Tech, startup, AI:** dark ground + purple/blue gradient + glow + Inter.
-- **Dashboard:** white 12px cards on light grey, Inter, a coloured sidebar, sparklines in KPI tiles.
-- **Restaurant:** full-bleed food photo hero + centred script headline + "View menu" button.
-- **Company/contractor:** a stock skyline photo + "Building the future" + three icon cards.
+- **Restaurant:** a full-bleed food photo + a centred script headline + gold on black.
+- **Company/contractor:** a stock skyline photo + "Building the future" + three icons in circles.
 - **"Avoid the obvious" opposite:** brutalist black-and-white with huge mono type, applied to a family bakery.
 - **Kurdish/Arabic side:** the Latin design with the text swapped and right-aligned, in a fallback font.
 - **Logos:** the category's generic object (coffee bean, tooth, roof, leaf, chef's hat), a letter in a circle, a gradient swoosh.
 - **Packs:** the shelf default (honey: a bee and hexagons on cream; sweets: gold on dark; organic: kraft and a green leaf; cosmetics: pastel and a thin serif).
 
-The full list of tells is in `review.md` section 6.
+The full list of tells is in `review.md` section 5.
 
 ## 10. Catalogues
 
-`catalogs.md` holds condensed lists to grow options from: style families with their risks, palettes by trade (restaurant, cafe, POS, pharmacy, construction, manufacturing, portfolio, automotive, education, dashboards), type pairings, the Arabic-script Google fonts, and landing-page section patterns. Treat them as raw material. Shift any framework-default hex toward the client's brand before using it.
+`catalogs.md` holds condensed lists to grow options from: style families with their risks, palettes by trade (restaurant, cafe, pharmacy, construction, manufacturing, portfolio, automotive, education), type pairings, the Arabic-script Google fonts, and print identity styles. Treat them as raw material. Shift any framework-default hex toward the client's brand before using it.

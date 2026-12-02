@@ -1,6 +1,6 @@
 # Kurdish, Arabic and right-to-left
 
-Most of these rules come from real bilingual and trilingual client work (menus, business cards, letterheads, sites, point-of-sale apps). Every rule here was learned by getting it wrong once.
+Most of these rules come from real bilingual and trilingual client work (menus, business cards, letterheads, packs, posts). Every rule here was learned by getting it wrong once.
 
 ## Contents
 1. The short version
@@ -9,10 +9,8 @@ Most of these rules come from real bilingual and trilingual client work (menus, 
 4. Mirroring
 5. Numbers, prices and mixed direction
 6. Words: who writes the Kurdish
-7. Web setup
-8. Flutter setup
-9. Word and PDF
-10. Checks before showing anything
+7. Word and PDF
+8. Checks before showing anything
 
 ---
 
@@ -22,7 +20,7 @@ Most of these rules come from real bilingual and trilingual client work (menus, 
 2. Judge nothing rendered in a substitute font. Load the real files first.
 3. Kurdish and Arabic need optical size compensation, about **1.09x to 1.15x** the Latin size depending on the pair. Pick it by eye from side-by-side renders.
 4. Never letter-space, fake-uppercase, stroke, italicise or split Arabic-script text into letters. Open the line height.
-5. Use logical properties and directional widgets only. The right-to-left version is a true mirror of the left-to-right master, reading order included.
+5. The right-to-left version is a true mirror of the left-to-right master, reading order included.
 6. Western or Eastern digits is the client's call, asked once and recorded. Signed numbers, phones, URLs and Latin names live in isolated left-to-right runs.
 7. Any Kurdish Claude writes is a draft for a native speaker's read. Never "correct" the client's spelling.
 
@@ -36,7 +34,7 @@ Seen working:
 |---|---|---|
 | Client's brand face (e.g. the UniSIRWAN family: Adelle, Somar, Ping) | Everything, when the brand has one | Licensed per client; ask, and don't write licence claims yourself. Somar has every Kurdish letter but no ®. Ping also has a full Latin set (one face can set a bilingual lockup), but no box-drawing glyphs. |
 | IBM Plex Sans Arabic | App UI, safe default and fallback | Latin + Arabic + every Kurdish letter. Pairs with IBM Plex Mono for money. |
-| Noto Kufi Arabic (headings) + Noto Sans Arabic (text) | Websites without a brand Arabic face | Free, wide coverage. |
+| Noto Kufi Arabic (headings) + Noto Sans Arabic (text) | Pieces without a brand Arabic face | Free, wide coverage. |
 | Vazirmatn (text) + Noto Kufi Arabic (headings) | Long reading, reports | |
 | Rounded faces (e.g. Zain) to match a rounded Latin brand | Playful brands | Check joins by eye (a ک-ڕ join came apart until kerning was turned off). |
 
@@ -58,12 +56,10 @@ Seen working:
 
 ## 4. Mirroring
 
-- **Logical properties only.** Use `margin-inline`, `padding-inline`, `inset-inline-start`, `text-align: start`, and in Tailwind `ms-/me-/ps-/pe-/start-/end-/text-start/text-end/border-s/border-e/rounded-s/rounded-e`. Flutter: `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`, `BorderRadiusDirectional`, `TextAlign.start`. One stylesheet then serves both directions.
-- **Don't add `flex-row-reverse` "for RTL".** Flex already follows `dir`, so it flips twice. Use `gap` rather than `space-x`.
-- **Things that don't flip by themselves:** `translateX`, keyframes, `background-position`, shadow x-offsets, `scrollLeft`, rotations and tilts, gradient directions. Give them `rtl:` variants. A tilted sticker should lean the same way relative to the reading direction.
-- **Mirror** arrows, chevrons, back buttons, progress, sliders, carousels and slide directions. **Never mirror** logos, play/pause and media controls, checkmarks, clocks, or a speaker icon.
+- **Pieces built in HTML** use logical properties (`margin-inline`, `padding-inline`, `inset-inline-start`, `text-align: start`), so one file serves both directions. Shadows, tilts and gradient directions don't flip by themselves: set them per direction. A tilted sticker should lean the same way relative to the reading direction.
+- **Mirror** arrows, chevrons, progress bars, timelines and the order of a carousel post's slides. **Never mirror** logos, play/pause and media controls, checkmarks, clocks, or a speaker icon.
 - **Reading order mirrors too.** Timelines, step flows, table column order and cascades run right to left, and bullets, number badges and accent bars move with their text. Right-aligning text inside a left-to-right layout is not right-to-left. That was rejected as "the text is not in the right alignment".
-- **Build the right-to-left page as an exact mirror of the master** (same grid, sizes and spacing). A Kurdish page built on its own overflowed and had to be rebuilt as a mirror.
+- **Build the right-to-left piece as an exact mirror of the master** (same grid, sizes and spacing). A Kurdish page built on its own overflowed and had to be rebuilt as a mirror.
 - The brand panel or logo sits on the **leading edge**: left on the English side, right on the Kurdish/Arabic side. Use the logo pack's Arabic-led variant if it has one.
 - A bilingual one-pager without mixing languages: English on the left, the price on the centre line, Kurdish on the right, one type scale, and never two languages inside one line.
 
@@ -71,7 +67,7 @@ Seen working:
 
 - **Digits are a choice.** Offer Western (0-9) vs Eastern (٠-٩) once, and record the pick in DESIGN.md. One Kurdish menu used Western digits on purpose. `Intl` with `ckb` or `ar-IQ` gives Eastern digits by default, so set `numberingSystem: "latn"` or `"arab"` deliberately.
 - Store and export ASCII digits. On input, normalise both ٠-٩ and ۰-۹ (the Persian forms some keyboards type).
-- **Isolate** anything that must stay left-to-right inside Kurdish/Arabic text: signed numbers, percentages, phones, emails, URLs, times, codes and Latin names. On the web use `<bdi>`, `dir="ltr"` or `unicode-bidi: isolate`, and `dir="auto"` for user names. In Flutter strings use U+2066 ... U+2069 (write the escapes). A minus sign has flipped sides before.
+- **Isolate** anything that must stay left-to-right inside Kurdish/Arabic text: signed numbers, percentages, phones, emails, URLs, times, codes and Latin names. In HTML pieces use `<bdi>`, `dir="ltr"` or `unicode-bidi: isolate`. In other text use U+2066 ... U+2069 (write the escapes). A minus sign has flipped sides before.
 - "·" next to Kurdish digits reads as the Kurdish zero ٠. Use a colon or parentheses.
 - **Prices:** tabular figures at the inline end of the row, a non-breaking space between amount and unit, and no decimals for IQD. Pick "IQD" or "د.ع" once and keep it consistent. Never write "IQD · IQD", and drop redundant "all prices in IQD" lines.
 - Proofread every Eastern-digit number. A misplaced separator once made a price read ten times too high.
@@ -83,33 +79,15 @@ Seen working:
 - Never literally translate a brand name (one site invented an Arabic brand name the client had never used), and never transliterate a personal name (it invents a spelling). Latin names stay Latin.
 - Kurdish Sorani is `ckb` (lang attribute and locale). Kurmanji in Latin script is `kmr` and runs left-to-right.
 
-## 7. Web setup
-
-- Give each language its own URL (`/en`, `/ckb`, `/ar`), and server-render `<html lang dir>`. Switching language is a full page load (a clean right-to-left first paint). Switcher links get `hrefLang`. A CSS-only language toggle meant search engines only saw English.
-- Self-host fonts as woff2. Write one `@font-face` per script with `unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F` so Kurdish files load only when Kurdish text is on the page. Don't preload Arabic faces on English pages, and keep switcher links from prefetching right-to-left routes.
-- Arabic web fonts are the main speed cost on budget Android, and their arrival shifts layout. Font weights, `preload` and `font-display` strategy are choices to offer.
-- If font files are gitignored (licensing), a fresh clone and the host's build fall back silently. Make sure the build gets the files.
-- After every layout change, check 390px and 1440px in each language. Nothing may scroll sideways at any width.
-
-## 8. Flutter setup
-
-- Flutter ships no Material localizations for `ckb`. Add `localizationsDelegates` with a fallback delegate that serves Arabic Material strings for `ckb`, plus `supportedLocales: [Locale('ckb'), Locale('ar'), Locale('en')]`. Without it, the app renders left-to-right.
-- Use directional widgets only (section 4). Material's own back/forward arrows flip by themselves. Custom or asset icons don't: wrap them in `Transform.flip(flipX: Directionality.of(context) == TextDirection.rtl)`.
-- Theme the size factor once (`TextTheme.apply(fontSizeFactor: 1.1)` for ckb/ar), then check every Kurdish layout for overflow at 1.3x text scale. A layout overflow should fail a test.
-- Bundle the fonts in `pubspec.yaml`. Use `fontFamilyFallback` for mixed text, money in a mono face with `FontFeature.tabularFigures()`.
-- Thermal receipts and kitchen tickets: print them as images (thermal code pages can't shape Sorani). A4 documents go through a PDF with an embedded Arabic-script font.
-- Take a screenshot tour of every screen (English, Kurdish, phone, dark) with the real fonts loaded.
-
-## 9. Word and PDF
+## 7. Word and PDF
 
 - **python-docx:** `font.size` writes `w:sz`, but right-to-left runs take their size from `w:szCs` (bold `w:bCs`, italic `w:iCs`). Without it, every Kurdish size change silently does nothing. Kurdish paragraphs need paragraph-level `w:bidi`, and then `w:jc` left/right mean start/end. Check bracket direction by zooming the render, not by reasoning about it.
 - **Fonts in PDFs:** verify embedding with `pdffonts`. A `.ttf` can be CFF inside, and Word may still substitute it. `fsType = 4` (preview and print) means the PDF is the deliverable and the .docx is a working file.
 - **Make PDFs from HTML** (WeasyPrint or Chrome) so shaping and bidi are handled. If you must draw text yourself (PyMuPDF), reshape with `arabic_reshaper` and reorder with `python-bidi`, then wrap lines yourself.
 - In a sandbox, embed fonts as base64 woff2: a blocked font host falls back silently.
 
-## 10. Checks before showing anything
+## 8. Checks before showing anything
 
-- `python scripts/design_scan.py <project>`: physical left/right, letter-spacing on Kurdish, missing `dir`/`lang`, no Kurdish-capable font, Flutter widgets that ignore direction.
-- `python scripts/glyph_check.py <font files> --scan <src>`: every character the project uses, against the real font stack.
-- `node scripts/shoot.mjs <url> <out> --dir=rtl`: a quick look at the mirrored layout. Do a proper check per language route at 390 and 1440.
+- `python scripts/glyph_check.py <font files> --scan <files>`: every character the piece uses, against the real fonts.
+- `node scripts/shoot.mjs <file> <out> --dir=rtl`: a quick look at the mirrored layout of an HTML piece. Do the proper check on the final exports in each language.
 - Read the Kurdish renders yourself: joins intact, no clipped diacritics, digits as chosen, isolated runs in the right place.
