@@ -23,7 +23,8 @@ jobs:
       - name: Build mshmsh-visual-design.zip
         run: |
           mkdir -p dist/mshmsh-visual-design
-          cp -r SKILL.md README.md LICENSE THIRD-PARTY-NOTICES.md CHANGELOG.md references scripts assets dist/mshmsh-visual-design/
+          cp -r skills/mshmsh-visual-design/. dist/mshmsh-visual-design/
+          cp README.md LICENSE CHANGELOG.md dist/mshmsh-visual-design/
           cd dist && zip -qr mshmsh-visual-design.zip mshmsh-visual-design -x '*/__pycache__/*'
       - name: Put it on the "latest" release
         env:
