@@ -12,6 +12,7 @@
 import importlib.util, pathlib, random, re, shutil, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
+sd = root / "skills" / "mshmsh-visual-design"
 out = root / "tests" / "out"
 shutil.rmtree(out, ignore_errors=True)
 out.mkdir(parents=True)
@@ -31,7 +32,7 @@ def skip(name, why):
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, root / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, sd / "scripts" / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -42,7 +43,7 @@ def py(*args, cwd=None):
 
 
 # 1. SKILL.md
-skill = (root / "SKILL.md").read_text(encoding="utf-8")
+skill = (sd / "SKILL.md").read_text(encoding="utf-8")
 m = re.match(r'^---\nname: (.+)\ndescription: "(.*)"\n---\n', skill, re.S)
 step("SKILL.md has name and description frontmatter", bool(m))
 if m:
@@ -54,17 +55,17 @@ if m:
     step("description keeps the old name so it still triggers", "designa-xoshaka" in desc)
 missing = []
 for doc in ("SKILL.md", "README.md"):
-    text = (root / doc).read_text(encoding="utf-8")
+    text = ((sd if doc == "SKILL.md" else root) / doc).read_text(encoding="utf-8")
     for p in set(re.findall(r"(?<![\w/])((?:references|scripts|assets)/[\w.\-]+\.(?:md|py|mjs|html))", text)):
-        if not (root / p).exists():
+        if not (sd / p).exists():
             missing.append(f"{doc}: {p}")
 step("every file SKILL.md and README.md name exists", not missing, "\n".join(missing))
 
 # 2. section references
 heads = {f.name: {int(n) for n in re.findall(r"^## (\d+)\.", f.read_text(encoding="utf-8"), re.M)}
-         for f in (root / "references").glob("*.md")}
+         for f in (sd / "references").glob("*.md")}
 bad = []
-for f in [root / "SKILL.md", *(root / "references").glob("*.md")]:
+for f in [sd / "SKILL.md", *(sd / "references").glob("*.md")]:
     for ref in re.finditer(r"`([\w\-]+\.md)` sections? ([\d, and]+)", f.read_text(encoding="utf-8")):
         target = ref.group(1)
         if target == "DESIGN.md":
@@ -81,12 +82,12 @@ step(f"deal.py has {len(ids)} directions with unique ids", len(ids) == len(set(i
 unknown = [f'{x["id"]}: {n}' for x in deal.D for n in x["needs"] if n not in deal.HAVE]
 step("every direction's needs are known assets", not unknown, "\n".join(unknown))
 for kind in deal.KINDS:
-    r = py(root / "scripts" / "deal.py", "--kind", kind, "--no-history", "--seed", "7")
+    r = py(sd / "scripts" / "deal.py", "--kind", kind, "--no-history", "--seed", "7")
     dealt = re.findall(r"^[A-E]\. ", r.stdout, re.M)
     step(f"deal.py --kind {kind} deals 3 directions", r.returncode == 0 and len(dealt) == 3, r.stdout + r.stderr)
 
 # 4. ean13.py
-ean = root / "scripts" / "ean13.py"
+ean = sd / "scripts" / "ean13.py"
 r = py(ean, "400638133393", "--out", "a.svg")
 svg = (out / "a.svg").read_text(encoding="utf-8") if (out / "a.svg").exists() else ""
 step("ean13.py adds the check digit to 12 digits", r.returncode == 0 and "4006381333931" in r.stdout, r.stdout + r.stderr)
@@ -131,14 +132,14 @@ if not node or int(re.sub(r"\D", "", version.split(".")[0]) or 0) < 22 or not ch
 else:
     for f in (root / "tests" / "fixtures").glob("*.svg"):
         shutil.copy(f, out / f.name)
-    sheet = (root / "assets" / "logo-sheet.html").read_text(encoding="utf-8")
+    sheet = (sd / "assets" / "logo-sheet.html").read_text(encoding="utf-8")
     sheet = sheet.replace('  // "comp-1.png", "comp-2.png",', '  "comp-1.svg", "comp-2.svg",')
     (out / "sheet.html").write_text(sheet, encoding="utf-8")
-    mock = (root / "assets" / "pack-mockup.html").read_text(encoding="utf-8")
+    mock = (sd / "assets" / "pack-mockup.html").read_text(encoding="utf-8")
     for n in ("box-front", "box-side", "box-top", "box-back", "jar-label"):
         mock = mock.replace(f"{n}.png", f"{n}.svg")
     (out / "mockup.html").write_text(mock, encoding="utf-8")
-    shoot = root / "scripts" / "shoot.mjs"
+    shoot = sd / "scripts" / "shoot.mjs"
     for page, size, name in (("sheet.html", "1600x1200", "logo"), ("mockup.html", "1200x900", "pack")):
         r = subprocess.run([node, str(shoot), page, "shots", f"--sizes={size}", "--full", f"--name={name}"],
                            cwd=out, capture_output=True, text=True, timeout=180)

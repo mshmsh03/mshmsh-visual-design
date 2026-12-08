@@ -31,7 +31,7 @@ Then turn on updates once: type `/plugin`, open the Marketplaces tab, pick mshms
 npx skills add mshmsh03/mshmsh-visual-design
 ```
 
-Or by hand: download this repo and put the folder at
+Or by hand: download this repo and put its `skills/mshmsh-visual-design` folder at
 
 - Windows: `C:\Users\<you>\.claude\skills\mshmsh-visual-design`
 - macOS / Linux: `~/.claude/skills/mshmsh-visual-design`
@@ -79,37 +79,37 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 
 | Path | What it is |
 | --- | --- |
-| `SKILL.md` | The workflow and the one rule |
-| `references/choices.md` | How every change is asked: options, previews, comparison pages, reading answers |
-| `references/directions.md` | Making options that really differ: inventory, dealing, option cards, ruts to avoid |
-| `references/craft.md` | Type, colour, layout, surfaces, imagery and the words on a piece |
-| `references/review.md` | The look score (/20), visual load, AI-look tells (including logos, packs, illustration and posters) |
-| `references/rtl-kurdish-arabic.md` | Fonts, sizing, mirroring, numbers, Word and PDF traps |
-| `references/print.md` | Bleed, sizes, type on paper, building and checking print files, Canva exports |
-| `references/identity.md` | Logos and brand identities: brief, architectures, bilingual lockups, tests, colour values, guidelines, hand-off |
-| `references/packaging.md` | Boxes, labels and pouches: dielines, the front, ranges, legal information, barcodes, inks, finishes, preflight |
-| `references/illustration.md` | Style sheets, style families, SVG craft, characters, patterns, generated images |
-| `references/graphic.md` | Posters, flyers, social posts and ads: hierarchy, type for distance, sizes, safe zones, templates |
-| `references/resources.md` | Free tools, fonts, icons, assets with licences, packaging tools, references, learning |
-| `references/catalogs.md` | Style families, palettes by trade, type pairings, Arabic-script fonts, print identity styles |
-| `scripts/glyph_check.py` | Finds characters a font can't draw (boxes) |
-| `scripts/contrast.py` | WCAG contrast ratios |
-| `scripts/shoot.mjs` | Renders an HTML or SVG piece to PNG at any size, right-to-left, and to PDF for print |
-| `scripts/deal.py` | Deals design directions at random (print, identities, packs, illustration, graphic pieces) so options aren't the usual default |
-| `scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size |
-| `assets/compare.html` | The side-by-side comparison page |
-| `assets/logo-sheet.html` | Every logo test on one sheet |
-| `assets/pack-mockup.html` | A 3D box and jar mockup from flat panel artwork |
-| `assets/DESIGN-template.md` | The design contract every project gets |
+| `skills/mshmsh-visual-design/SKILL.md` | The workflow and the one rule |
+| `skills/mshmsh-visual-design/references/choices.md` | How every change is asked: options, previews, comparison pages, reading answers |
+| `skills/mshmsh-visual-design/references/directions.md` | Making options that really differ: inventory, dealing, option cards, ruts to avoid |
+| `skills/mshmsh-visual-design/references/craft.md` | Type, colour, layout, surfaces, imagery and the words on a piece |
+| `skills/mshmsh-visual-design/references/review.md` | The look score (/20), visual load, AI-look tells (including logos, packs, illustration and posters) |
+| `skills/mshmsh-visual-design/references/rtl-kurdish-arabic.md` | Fonts, sizing, mirroring, numbers, Word and PDF traps |
+| `skills/mshmsh-visual-design/references/print.md` | Bleed, sizes, type on paper, building and checking print files, Canva exports |
+| `skills/mshmsh-visual-design/references/identity.md` | Logos and brand identities: brief, architectures, bilingual lockups, tests, colour values, guidelines, hand-off |
+| `skills/mshmsh-visual-design/references/packaging.md` | Boxes, labels and pouches: dielines, the front, ranges, legal information, barcodes, inks, finishes, preflight |
+| `skills/mshmsh-visual-design/references/illustration.md` | Style sheets, style families, SVG craft, characters, patterns, generated images |
+| `skills/mshmsh-visual-design/references/graphic.md` | Posters, flyers, social posts and ads: hierarchy, type for distance, sizes, safe zones, templates |
+| `skills/mshmsh-visual-design/references/resources.md` | Free tools, fonts, icons, assets with licences, packaging tools, references, learning |
+| `skills/mshmsh-visual-design/references/catalogs.md` | Style families, palettes by trade, type pairings, Arabic-script fonts, print identity styles |
+| `skills/mshmsh-visual-design/scripts/glyph_check.py` | Finds characters a font can't draw (boxes) |
+| `skills/mshmsh-visual-design/scripts/contrast.py` | WCAG contrast ratios |
+| `skills/mshmsh-visual-design/scripts/shoot.mjs` | Renders an HTML or SVG piece to PNG at any size, right-to-left, and to PDF for print |
+| `skills/mshmsh-visual-design/scripts/deal.py` | Deals design directions at random (print, identities, packs, illustration, graphic pieces) so options aren't the usual default |
+| `skills/mshmsh-visual-design/scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size |
+| `skills/mshmsh-visual-design/assets/compare.html` | The side-by-side comparison page |
+| `skills/mshmsh-visual-design/assets/logo-sheet.html` | Every logo test on one sheet |
+| `skills/mshmsh-visual-design/assets/pack-mockup.html` | A 3D box and jar mockup from flat panel artwork |
+| `skills/mshmsh-visual-design/assets/DESIGN-template.md` | The design contract every project gets |
 | `evals/` | Test tasks for the skill |
 | `tests/` | `run.py` and its fixtures: the checks GitHub runs on every push |
 | `CHANGELOG.md` | What changed in each version |
-| `THIRD-PARTY-NOTICES.md` | The projects this skill learned from, and their licences |
+| `skills/mshmsh-visual-design/THIRD-PARTY-NOTICES.md` | The projects this skill learned from, and their licences |
 | `.github/` | The tests GitHub runs on every push, and the job that builds the release zip |
 
 ## Credits
 
-See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the projects this skill learned from and their licences.
+See [THIRD-PARTY-NOTICES.md](skills/mshmsh-visual-design/THIRD-PARTY-NOTICES.md) for the projects this skill learned from and their licences.
 
 ## Licence
 
