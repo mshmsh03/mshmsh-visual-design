@@ -38,7 +38,7 @@ Seen working:
 | Vazirmatn (text) + Noto Kufi Arabic (headings) | Long reading, reports | |
 | Rounded faces (e.g. Zain) to match a rounded Latin brand | Playful brands | Check joins by eye (a ک-ڕ join came apart until kerning was turned off). |
 
-- **"Arabic" is not "Kurdish".** Many popular Arabic Google Fonts lack Sorani letters (checked 2026-10-22): Alexandria, Almarai, Cairo, Changa, El Messiri, Lalezar, Lemonada, Markazi Text, Rakkas and Rubik miss ڕ ڵ ە ۆ ێ, and Readex Pro and Tajawal miss even پ چ ژ ک گ ی. Full coverage list in `catalogs.md` section 4.
+- **"Arabic" is not "Kurdish".** Many popular Arabic Google Fonts lack Sorani letters (checked 2026-10-22 and again 2026-12-17, when 30 of the 62 families tagged `arabic` failed): Alexandria, Almarai, Cairo, Changa, El Messiri, Lalezar, Lemonada, Markazi Text, Rakkas and Rubik miss ڕ ڵ ە ۆ ێ, and Readex Pro and Tajawal miss even پ چ ژ ک گ ی. Full coverage list in `catalogs.md` section 4.
 - **One family per script per document.** Never mix two Kurdish faces inside one language's content.
 - **Pair by voice and weight.** A heavy food-brand Latin (Montserrat Black) wants a heavy Kurdish face (Adelle ExtraBold), not a light text face.
 - **Symbols are font characters too.** ➜ ✎ ® • and box-drawing characters have printed as boxes or wrong shapes. Use SVG icons for UI symbols, and check every special character with `glyph_check.py --scan <src>`.

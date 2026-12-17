@@ -18,6 +18,8 @@ mshmsh-visual-design (formerly designa-xoshaka) is written in its own words, but
 
 Facts and figures (not licensed content) were checked against their published sources in November 2026: GS1 General Specifications and GS1 member organisations' guides (EAN-13 sizes, quiet zones, placement), EU Regulation 1169/2011 Article 13 (minimum x-height), Instagram's and Meta's guidance (post sizes, safe zones), Canva's help centre (print export), and trade guides on Iraq's labelling requirements (COSQC). They change; the files say where to check.
 
+Added in December 2026 (3.1.0): the logo and colour counts are a hand classification of the 100 brands in Interbrand's Best Global Brands 2026 list; the font list was re-run with `glyph_check.py` on the google/fonts repository; the rule about a single reference follows the design-fixation studies that began with Jansson and Smith (1991); the three writing habits come from Wikipedia's "Signs of AI writing" guide; copywork follows Erik Kennedy's article on Learn UI Design.
+
 ## MIT licence text (for the MIT-licensed projects above)
 
 Copyright (c) 2026 Leonxlnx · Copyright (c) 2026 Emil Kowalski · Copyright (c) 2024 Next Level Builder · Copyright (c) 2026 RampStack Co. · Copyright (c) 2026 arnabbagxd · Copyright (c) 2026 Cem İpek / AlterLab Creative Technologies Laboratory · Copyright (c) 2026 Poorvith M P · Copyright (c) 2026 dvy1987

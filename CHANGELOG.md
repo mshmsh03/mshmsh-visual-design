@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.1.0 (2026-12-17)
+
+Findings from a design research run (the logos of the 100 most valuable brands, every Arabic-script Google font, and what current sources say about AI-made work), kept to what this skill didn't already say.
+
+- `catalogs.md` section 4: every Google Fonts family tagged `arabic` was checked again with `glyph_check.py` (62 families, 32 pass). New in the safe list: Mirza, Marhey, Cascadia Mono and Code, Google Sans, the Noto UI cuts and three colour-font versions. New in the lacking list: Alan Sans, Firjar, Oi, Qahiri, Badeen Display, Blaka, Cairo Play, Handjet, Thabit, Vibes, Alkalami, Ruwudu, Gulzar and Amiri Quran. Noto Nastaliq Urdu has the letters but is the wrong style for Sorani.
+- `identity.md`: what to say when a client wants a symbol with no name (only 34 of the 100 most valuable brands use theirs alone, each after decades); a flip test (mirrored and upside down) next to the human tests; and the cover test for the system (hide the mark: is the piece still theirs?).
+- `craft.md` section 3: colour options get reasons a client can check. The two popular colour-psychology figures have no published study behind them, so they are never quoted, and the top-100 count shows that blue sets nobody apart by itself.
+- `directions.md` section 5: one reference is a trap. Name the property wanted from it, and bring two or three references from different fields.
+- `review.md` section 5: three writing habits from Wikipedia's editors, with the fix (a fact, not a different adjective).
+- `resources.md`: Logobook, and copywork and critique as ways to practise.
+- New test task `symbol-only-logo` in `evals/evals.json`. It hasn't been run yet.
+
 ## 3.0.2 (2026-12-08)
 
 - The skill moved into `skills/mshmsh-visual-design/`, where the Claude app looks for a plugin's skills. Before, the app installed the plugin but found no skill in it, so it couldn't be used there. Nothing in the skill changed.

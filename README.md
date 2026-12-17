@@ -73,7 +73,7 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 
 - **Asking first** (October 2026, when the skill still covered screens): tested against plain Claude with skill-creator's method on four tasks, a simulated user who always takes the recommended option, and an independent grader reading every diff. With the skill every change was asked first and the grader found no unasked changes; plain Claude made 8 to 13 unasked changes per task when changing existing work. Checks passed: 95% with the skill, 67% without. Three of those four tasks were about screens, so they are no longer in `evals/`.
 - **The tools** (November 2026): 28 barcodes from `ean13.py` (random numbers at 80, 100 and 150%) all decoded back to the right number with a barcode reader; the logo sheet and pack mockup were rendered and inspected.
-- **Now:** six test tasks in `evals/evals.json`: a bilingual business card, a honey label and gift box, a kiosk logo, an event post and story, illustrations for empty screens, and a website request the skill must decline. `python tests/run.py` (run by GitHub on every push) checks the references, the dealer, the barcode tool and the preview pages.
+- **Now:** seven test tasks in `evals/evals.json`: a bilingual business card, a honey label and gift box, a kiosk logo, an event post and story, illustrations for empty screens, a website request the skill must decline, and a request for a symbol-only logo (added in 3.1.0 and not run yet). `python tests/run.py` (run by GitHub on every push) checks the references, the dealer, the barcode tool and the preview pages.
 
 ## What is in this folder
 

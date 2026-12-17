@@ -78,7 +78,7 @@ Generic defaults that don't count as a designed option: Inter + Inter, Poppins +
 
 ## 4. Arabic-script Google fonts
 
-All are OFL. Google's `arabic` subset tag does **not** mean a font can write Kurdish. On 2026-10-22 every font below was downloaded from the official google/fonts repository and checked with `glyph_check.py` against all 34 Sorani letters, Eastern digits, Arabic punctuation and Latin.
+All are OFL. Google's `arabic` subset tag does **not** mean a font can write Kurdish. On 2026-10-22 every font below was downloaded from the official google/fonts repository and checked with `glyph_check.py` against all 34 Sorani letters, Eastern digits, Arabic punctuation and Latin. On 2026-12-17 all 62 families then carrying the tag were checked again for the 34 letters: 32 pass, 30 fail.
 
 **Cover every Sorani letter (safe for Kurdish):**
 
@@ -102,14 +102,25 @@ All are OFL. Google's `arabic` subset tag does **not** mean a font can write Kur
 | Playpen Sans Arabic | 100-800 | wght | playful, handwritten |
 | Aref Ruqaa | 400/700 | no | calligraphic headings (lacks some Arabic punctuation) |
 | Jomhuria, Katibeh | 400 | no | display only |
+| Mirza | 400-700 | no | reading serif with four weights |
+| Marhey | 300-700 | wght | soft, playful display |
+| Cascadia Mono, Cascadia Code | 200-700 + italics | wght | monospace: codes, receipts, technical labels (check joins by eye) |
+| Google Sans | 400-700 + italics | wght | neutral sans (Google's own product face) |
+| Noto Sans Arabic UI, Noto Naskh Arabic UI | as the base families | wght | the Noto faces with shorter line metrics, for tight labels |
+| Reem Kufi Fun, Reem Kufi Ink, Aref Ruqaa Ink | 400-700 | Fun only | colour-font versions; many print and design tools flatten or drop colour fonts, so test the export |
+
+Noto Nastaliq Urdu also has every letter, but nastaliq is not how Sorani is set: don't offer it for Kurdish.
 
 **Lack Kurdish letters (don't offer for Kurdish text):** each falls back to another font for the missing letters, which gives mixed shapes inside words.
 
 | Family | Missing |
 |---|---|
-| Alexandria, Almarai, Cairo, Changa, El Messiri, Lalezar, Lemonada, Markazi Text, Rakkas | ڕ ڵ ە ۆ ێ |
-| Rubik | ڕ ڵ ھ ە ۆ ێ |
-| Baloo Bhaijaan 2 | ڕ ڵ ۆ ێ |
+| Alexandria, Almarai, Badeen Display, Blaka (all three styles), Cairo, Cairo Play, Changa, El Messiri, Handjet, Lalezar, Lemonada, Markazi Text, Rakkas, Thabit | ڕ ڵ ە ۆ ێ |
+| Rubik, Vibes | ڕ ڵ ھ ە ۆ ێ |
+| Alan Sans, Baloo Bhaijaan 2, Firjar, Oi, Qahiri | ڕ ڵ ۆ ێ |
+| Alkalami, Ruwudu | چ ڕ ڵ ھ ە ێ |
+| Gulzar | ڕ ڤ ڵ ە ۆ ێ |
+| Amiri Quran | پ چ ڕ ژ ڤ ک گ ڵ ھ ە ۆ ێ (Quran text only) |
 | Alyamama | ە |
 | Readex Pro | پ چ ڕ ژ ک گ ڵ ھ ە ۆ ی ێ (Arabic only) |
 | Tajawal | چ ڕ ژ ک گ ڵ ھ ە ۆ ی ێ (Arabic only) |
