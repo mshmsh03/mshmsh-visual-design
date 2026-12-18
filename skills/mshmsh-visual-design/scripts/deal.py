@@ -3,14 +3,18 @@
 deal.py - deal design directions at random, so the options are not the model's favourite default.
 
 A model asked to invent three directions returns the category default three times. This script
-deals them instead, from different families, filtered by what the client actually has. Claude
-then grounds each dealt card in the client's own material (references/directions.md) and the
-person picks. Idea adapted from taste-skill's dealer (leonxlnx, MIT); the directions are written
-for this skill.
+deals them instead: five by default, each from a different family, filtered by what the client
+actually has. Claude then grounds each dealt card in the client's own material
+(references/directions.md) and the person picks. Idea adapted from taste-skill's dealer
+(leonxlnx, MIT); the directions are written for this skill.
+
+A family is never dealt twice. --have and --exclude drop directions; --sector, --tone and the
+history only decide which come first, so when they match too few families the others fill in.
+When fewer families fit than --options asks for, fewer are dealt, and the header says so.
 
 Usage:
-    python deal.py --kind print --sector restaurant --options 4
     python deal.py --kind identity --sector honey --have both-languages
+    python deal.py --kind print --sector restaurant --options 4     # they asked for four
     python deal.py --kind packaging --sector sweets --have variants,product-photo
     python deal.py --kind illustration --sector bakery
     python deal.py --kind graphic --sector events --have photos
@@ -24,7 +28,7 @@ Usage:
     both-languages, real-data, archive, variants (several flavours or sizes), illustrator (someone
     can draw, or budget for it). Without --have nothing is filtered; needs are printed.
 --tone: quiet, bold, warm, technical, playful, formal, luxury.
-History of recent deals: ~/.mshmsh-visual-design/history.json (the last 5 per kind are skipped).
+History of recent deals: ~/.mshmsh-visual-design/history.json (the last 5 per kind go last).
 Use --no-history to neither read nor write it.
 """
 import argparse
@@ -405,13 +409,60 @@ def save_hist(h):
         pass
 
 
+def deal(kind, n=5, sector=None, have=None, tone=None, exclude=(), recent=(), seed=None):
+    """Up to n directions of one kind, each from a different family. Returns (cards, notes).
+
+    have (a set; None = don't filter) and exclude drop cards. The sector, the tone and the recent
+    ids only order them: cards that fit the sector (or any trade) come first, then those with the
+    tone, then those not dealt recently. A random shuffle orders the rest.
+    """
+    rng = random.Random(seed)
+    excluded, recent = set(exclude), set(recent)
+    pool = [x for x in D if x["kind"] == kind and x["id"] not in excluded]
+    notes = []
+    if have is not None:
+        kept = [x for x in pool if satisfied(x["needs"], have)]
+        notes.append(f"{len(pool) - len(kept)} dropped for missing assets")
+        pool = kept
+    s = sector.lower() if sector else None
+
+    def off_sector(x):
+        return s is not None and s not in x["fits"] and "any" not in x["fits"]
+
+    def off_tone(x):
+        return tone is not None and tone not in x["tones"]
+
+    rng.shuffle(pool)
+    pool.sort(key=lambda x: (off_sector(x), off_tone(x), x["id"] in recent))
+    dealt, families = [], set()
+    for x in pool:
+        if len(dealt) == n:
+            break
+        if x["family"] not in families:
+            dealt.append(x)
+            families.add(x["family"])
+
+    if s is not None:
+        note = f"sector '{s}': {sum(s in x['fits'] for x in pool)} direct matches"
+        off = sum(map(off_sector, dealt))
+        notes.append(note + (f", {off} from other trades to fill the families" if off else ""))
+    if tone is not None and any(map(off_tone, dealt)):
+        notes.append(f"tone '{tone}': {sum(not off_tone(x) for x in dealt)} of {len(dealt)} have it")
+    skipped = sum(1 for x in pool if x["id"] in recent and x not in dealt)
+    if skipped:
+        notes.append(f"skipped {skipped} dealt recently")
+    if dealt and len(dealt) < n:
+        notes.append(f"only {len(dealt)} families fit: show {len(dealt)}, or loosen --have or --exclude")
+    return dealt, notes
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--kind", choices=KINDS)
     ap.add_argument("--sector", help="e.g. cafe, restaurant, pos, construction, pharmacy, menu, letterhead, honey, sweets, kiosk, events")
     ap.add_argument("--have", help="comma list of: " + ", ".join(HAVE))
     ap.add_argument("--tone", choices=TONES)
-    ap.add_argument("--options", type=int, default=3)
+    ap.add_argument("--options", type=int, default=5, help="how many to deal (default 5; fewer only when they asked)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--exclude", help="comma list of ids to leave out (already shown or declined)")
     ap.add_argument("--no-history", action="store_true")
@@ -438,63 +489,19 @@ def main():
 
     a.kind = a.kind or "graphic"
     seed = a.seed if a.seed is not None else int(time.time() * 1000) % 100000
-    rng = random.Random(seed)
-    pool = [x for x in D if x["kind"] == a.kind]
-    notes = []
-    excluded = set(s.strip() for s in (a.exclude or "").split(",") if s.strip())
-    pool = [x for x in pool if x["id"] not in excluded]
-
+    have = None
     if a.have is not None:
         have = set(h.strip() for h in a.have.split(",") if h.strip())
         unknown = have - set(HAVE)
         if unknown:
             print(f"Unknown --have: {', '.join(sorted(unknown))}. Choose from: {', '.join(HAVE)}", file=sys.stderr)
             sys.exit(2)
-        kept = [x for x in pool if satisfied(x["needs"], have)]
-        notes.append(f"{len(pool) - len(kept)} dropped for missing assets")
-        pool = kept
-    if a.sector:
-        s = a.sector.lower()
-        match = [x for x in pool if s in x["fits"]]
-        rest = [x for x in pool if s not in x["fits"] and "any" in x["fits"]]
-        if len(match) + len(rest) >= a.options:
-            pool = match + rest
-            notes.append(f"sector '{s}': {len(match)} direct matches")
-        else:
-            notes.append(f"sector '{s}': too few matches, dealing from all")
-    if a.tone:
-        toned = [x for x in pool if a.tone in x["tones"]]
-        if len(toned) >= a.options:
-            pool = toned
-        else:
-            notes.append(f"tone '{a.tone}': too few matches, tone ignored")
-
+    excluded = [s.strip() for s in (a.exclude or "").split(",") if s.strip()]
     hist = {} if a.no_history else load_hist()
-    recent = hist.get(a.kind, [])[-5:]
-    fresh = [x for x in pool if x["id"] not in recent]
-    if len(fresh) >= a.options:
-        if len(fresh) < len(pool):
-            notes.append(f"skipped {len(pool) - len(fresh)} dealt recently")
-        pool = fresh
-
-    if len(pool) < a.options:
-        print(f"Only {len(pool)} direction(s) fit. Loosen --have/--sector/--tone or --exclude.", file=sys.stderr)
-        if not pool:
-            sys.exit(1)
-
-    rng.shuffle(pool)
-    dealt, families = [], set()
-    for x in pool:                      # first pass: one per family
-        if len(dealt) == a.options:
-            break
-        if x["family"] not in families:
-            dealt.append(x)
-            families.add(x["family"])
-    for x in pool:                      # fill up if families ran out
-        if len(dealt) == a.options:
-            break
-        if x not in dealt:
-            dealt.append(x)
+    dealt, notes = deal(a.kind, a.options, a.sector, have, a.tone, excluded, hist.get(a.kind, [])[-5:], seed)
+    if not dealt:
+        print("No direction fits. Loosen --have or --exclude.", file=sys.stderr)
+        sys.exit(1)
 
     if not a.no_history:
         hist[a.kind] = (hist.get(a.kind, []) + [x["id"] for x in dealt])[-15:]
@@ -508,10 +515,11 @@ def main():
     print(head + (f"   [{'; '.join(notes)}]" if notes else ""))
     print()
     for i, x in enumerate(dealt):
-        print(card("ABCDE"[i], x))
+        print(card(chr(65 + i), x))
         print()
-    print("Next: ground each card in the client's own material (directions.md section 2), name the cost of each,\n"
-          "build them as real mockups, and let the person pick. Redeal with --exclude <ids> if a card can't work.")
+    print("Next: ground each card in the client's own material (directions.md section 2) and show them all; cut one\n"
+          "only when it can't be built with what exists (redeal with --exclude <ids>). Build them as real mockups on a\n"
+          "comparison page, answer only, looksLike and fails for each, and let recommend.py mark the recommendation.")
 
 
 if __name__ == "__main__":

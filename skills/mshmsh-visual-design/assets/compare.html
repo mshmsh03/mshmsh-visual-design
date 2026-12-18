@@ -9,7 +9,15 @@
   the CONFIG block below. Options show side by side, or one at a time at full width
   (keys 1-9 or the arrow keys switch). An option is either:
     src   - a page to load in a frame (a sibling mockup like "a.html", or a dev-server URL)
-    shots - screenshots made with scripts/shoot.mjs: { desktop: "a-1440x900.png", phone: "a-390x844.png" }
+    shots - screenshots made with scripts/shoot.mjs: { "desktop": "a-1440x900.png", "phone": "a-390x844.png" }
+  For new work every option also answers three things, shown under its note:
+    only      - what in it only this client has, from the inventory ("" for a category idea)
+    looksLike - what it resembles: the category's default, a known mark, a competitor ("" if nothing)
+    fails     - the tests it fails: small sizes, one colour, the thumbnail, the print size, a meaning
+                that could go wrong ([] if none)
+  Then `python scripts/recommend.py <this page> --write` sets "recommended" by rule. Keep OPTIONS
+  as JSON (quoted keys) so the script can read it. When changing existing work, put the current
+  version first: { "id": "0", "name": "Current", "note": "The piece as it is today.", "src": "current.html" }
   The person picks in Claude Code; this page is only for looking.
 -->
 <script>
@@ -19,22 +27,26 @@ const CONTEXT = "Same page and words in each option. Only the colours change.";
 const DEFAULT_SIZE = "desktop";            // "desktop" | "phone"
 const DEFAULT_LAYOUT = "side";             // "side" | "single"
 const OPTIONS = [
-  // { id: "0", name: "Current", note: "The site as it is today.", src: "current.html" },   // when changing existing work
-  { id: "A", name: "Roast brown", note: "Dark roast brown with crema accents. Warm, calm, coffee-first.", recommended: true, src: "a.html" },
-  { id: "B", name: "Limestone", note: "Light limestone and slate, one copper accent. Bright and modern.", src: "b.html" },
-  { id: "C", name: "Night counter", note: "Near-black with warm amber light. Evening cafe mood.",
-    shots: { desktop: "c-1440x900.png", phone: "c-390x844.png" } },
+  { "id": "A", "name": "Roast brown", "note": "Dark roast brown with crema accents. Warm, calm, coffee-first.",
+    "only": "the brown of their own medium roast, sampled from the beans", "looksLike": "", "fails": [],
+    "recommended": true, "src": "a.html" },
+  { "id": "B", "name": "Limestone", "note": "Light limestone and slate, one copper accent. Bright and modern.",
+    "only": "the limestone of the shop's own front wall", "looksLike": "many light, minimal cafe brands", "fails": [],
+    "src": "b.html" },
+  { "id": "C", "name": "Night counter", "note": "Near-black with warm amber light. Evening cafe mood.",
+    "only": "", "looksLike": "the dark-and-amber cafe default", "fails": ["menu photos turn muddy on the dark ground"],
+    "shots": { "desktop": "c-1440x900.png", "phone": "c-390x844.png" } }
 ];
 /* ===== end CONFIG ===== */
 </script>
 <style>
   :root {
     --bg: #f4f4f2; --panel: #ffffff; --ink: #1b1b1a; --muted: #62615c; --line: #dddcd7;
-    --badge: #1b1b1a; --badge-ink: #ffffff; --rec: #2f6b3a;
+    --badge: #1b1b1a; --badge-ink: #ffffff; --rec: #2f6b3a; --fail: #a3302a;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a3a29c; --line: #34332f;
-            --badge: #ecebe6; --badge-ink: #161615; --rec: #8fd19e; }
+            --badge: #ecebe6; --badge-ink: #161615; --rec: #8fd19e; --fail: #ff9b8f; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -62,6 +74,10 @@ const OPTIONS = [
   .name { font-weight: 650; }
   .rec { margin-inline-start: auto; font-size: 12px; color: var(--rec); border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
   .note { color: var(--muted); margin: 6px 0 12px; }
+  .note p { margin: 0; }
+  .note .why { font-size: 13px; margin-top: 4px; }
+  .note .why b { font-weight: 600; color: var(--ink); }
+  .note .why.fail b { color: var(--fail); }
   .stage { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
   .stage iframe { border: 0; transform-origin: 0 0; position: absolute; inset-block-start: 0; inset-inline-start: 0; background: #fff; }
   [dir="rtl"] .stage iframe { transform-origin: 100% 0; }
@@ -110,10 +126,21 @@ const OPTIONS = [
   function optionCard(o) {
     const card = document.createElement("section");
     card.className = "option";
-    card.innerHTML = `<div class="head"><span class="badge"></span><span class="name"></span>${o.recommended ? '<span class="rec">Recommended</span>' : ""}</div><p class="note"></p><div class="stage"></div>`;
+    card.innerHTML = `<div class="head"><span class="badge"></span><span class="name"></span>${o.recommended ? '<span class="rec">Recommended</span>' : ""}</div><div class="note"><p class="text"></p></div><div class="stage"></div>`;
     card.querySelector(".badge").textContent = o.id;
     card.querySelector(".name").textContent = o.name;
-    card.querySelector(".note").textContent = o.note || "";
+    card.querySelector(".note .text").textContent = o.note || "";
+    const why = (label, value, fail) => {
+      const p = document.createElement("p"), b = document.createElement("b");
+      p.className = fail ? "why fail" : "why";
+      b.textContent = `${label}: `;
+      p.append(b, value);
+      card.querySelector(".note").appendChild(p);
+    };
+    const fails = Array.isArray(o.fails) ? o.fails : (o.fails ? [o.fails] : []);
+    if ("only" in o) why("Only theirs", o.only || "nothing, a category idea");
+    if (o.looksLike) why("Looks like", o.looksLike);
+    if (fails.length) why("Fails", fails.join("; "), true);
     const stage = card.querySelector(".stage");
     const [w, h] = SIZES[size];
     const shot = o.shots && o.shots[size];
@@ -157,7 +184,7 @@ const OPTIONS = [
       return;
     }
     const n = OPTIONS.length;
-    grid.style.setProperty("--cols", size === "desktop" ? (n === 4 ? 2 : Math.min(n, 3)) : Math.min(n, 4));
+    grid.style.setProperty("--cols", size === "desktop" ? (n === 4 ? 2 : Math.min(n, 3)) : (n === 5 ? 5 : Math.min(n, 4)));
     OPTIONS.forEach(o => grid.appendChild(optionCard(o)));
   }
 

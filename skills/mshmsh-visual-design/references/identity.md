@@ -124,7 +124,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 - **Same fidelity for every option**, each first alone on a plain ground at a generous size, then the compact mark at small size, then in 3 to 5 applications from the client's own world (their shopfront photo, their cup, their Instagram grid, an invoice). Mockups are labelled as mockups; real photos only when they are the client's.
 - **Black and white before colour.** The first identity round compares architectures and shapes; colour comes as its own question once a shape is picked.
 - **Rationale from the inventory,** one or two sentences per option ("the dot of the ڕ is the honey drop from their jar label"), plus which tests it passes and its cost. No adjective soup.
-- **Rounds narrow:** three directions, then one direction refined with two or three variations, then production. Never a wall of twelve similar wordmarks; that makes the choice impossible.
+- **Rounds narrow:** four or five directions, then one direction refined with two or three variations, then production. Never a wall of twelve similar wordmarks; that makes the choice impossible.
 - Build the round as a comparison page (`choices.md` section 5) or a PDF deck for clients who decide offline (`print.md` section 6).
 
 ## 8. The guidelines document
