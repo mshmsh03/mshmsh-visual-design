@@ -9,7 +9,8 @@
   candidate SVGs and edit only the CONFIG block. Every candidate gets the same tests on one sheet:
   primary, 16/32 px (rendered at that size, then enlarged so you can see what the browser drew),
   app icon in a circle and a rounded square, one colour black, reversed on dark, on the brand
-  colour, blurred (squint), true print width, and a competitor wall in one colour.
+  colour, on a busy photograph (a drawn stand-in until you set PHOTO), blurred (squint), true print
+  width, and a competitor wall in one colour.
 
   SVGs must have a transparent background: the one-colour tests recolour every visible pixel.
   Shoot it:  node <skill>/scripts/shoot.mjs sheet.html <outDir> --sizes=1600x1200 --full --name=logo-tests
@@ -20,6 +21,7 @@
 const BRAND = "Hawraman Honey";
 const COLOURS = { brand: "#E3A21A", dark: "#3B2410", light: "#FFF6E0" };
 const PRINT_MM = 25;                       // true-size print test width in mm (a sticker or card)
+const PHOTO = "";                          // the client's own busy photo (a file name). Empty: the sheet draws a stand-in
 const CANDIDATES = [
   // primary: the full lockup; compact: stacked or symbol (square places); smallest: favicon-grade mark.
   // onBrand: optional variant made for the brand colour; leave it out to test the white version.
@@ -59,6 +61,10 @@ const COMPETITORS = [                      // nearest competitors' marks (PNG or
   .mask.circle { border-radius: 50%; }
   .mask.squircle { border-radius: 22.4%; }
   .wall { display: flex; flex-wrap: wrap; gap: 18px 26px; align-items: center; justify-content: center; }
+  .stage.split { padding: 0; grid-template-columns: 1fr 1fr; gap: 0; align-items: stretch; }
+  .photo { position: relative; min-height: 190px; display: grid; place-items: center; overflow: hidden; background-size: cover; background-position: center; }
+  .photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photo > img { position: relative; }
   .wall .you { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 2px; }
   .missing { color: #b42318; font-size: 12px; }
   footer { padding: 0 24px 24px; color: var(--muted); font-size: 12px; }
@@ -115,6 +121,28 @@ const COMPETITORS = [                      // nearest competitors' marks (PNG or
     return wrap;
   }
 
+  // A stand-in for a busy photograph: noise and soft shapes, drawn here because we may not bundle a photo.
+  // Each call needs its own filter ids, so two drawings on one page don't share them.
+  let photoCount = 0;
+  function standInPhoto(warm) {
+    const n = "ph" + (++photoCount);
+    const [a, b, c, d] = warm ? ["#e8a15a", "#b5482c", "#f3d9a4", "#4a2c1d"] : ["#6c9dbb", "#1f3a52", "#c4dde4", "#18262b"];
+    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="${n}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+        <filter id="${n}n" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04 0.07" numOctaves="4" seed="${warm ? 7 : 21}"/>
+          <feColorMatrix type="matrix" values="1.6 0 0 0 -.3  1.6 0 0 0 -.3  1.6 0 0 0 -.3  0 0 0 0 1"/>
+        </filter>
+        <filter id="${n}b"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <rect width="400" height="300" fill="url(#${n}g)"/>
+      <g filter="url(#${n}b)"><ellipse cx="90" cy="70" rx="70" ry="48" fill="${c}"/><circle cx="310" cy="200" r="62" fill="${d}"/>
+        <rect x="150" y="150" width="120" height="90" rx="30" fill="${c}" opacity=".8"/><circle cx="330" cy="50" r="30" fill="${d}" opacity=".7"/></g>
+      <rect width="400" height="300" filter="url(#${n}n)" style="mix-blend-mode:overlay" opacity=".9"/>
+    </svg>`;
+  }
+
   CANDIDATES.forEach(c => {
     const compact = c.compact || c.primary;
     const smallest = c.smallest || compact;
@@ -152,6 +180,18 @@ const COMPETITORS = [                      // nearest competitors' marks (PNG or
     t.appendChild(cell("<b>One colour</b>, black on white", s => s.appendChild(img(c.primary, { w: "86%", cls: "mono-black" }))));
     t.appendChild(cell("<b>Reversed</b>, white on dark", s => s.appendChild(img(c.primary, { w: "86%", cls: "mono-white" })), { bg: COLOURS.dark }));
     t.appendChild(cell("<b>On the brand colour</b>", s => s.appendChild(c.onBrand ? img(c.onBrand, { w: "86%" }) : img(c.primary, { w: "86%", cls: "mono-white" })), { bg: COLOURS.brand }));
+    t.appendChild(cell(PHOTO
+      ? "<b>On a busy photograph</b>: your photo, the mark as it is and in white"
+      : "<b>On a busy photograph</b>: a drawn stand-in photo (warm, then cool), not a real picture. Set PHOTO in CONFIG to test the client's own.",
+      s => {
+        s.classList.add("split");
+        [false, true].forEach(second => {
+          const ph = el("div", "photo");
+          if (PHOTO) ph.style.backgroundImage = `url("${PHOTO}")`; else ph.innerHTML = standInPhoto(!second);
+          ph.appendChild(img(c.primary, { w: "62%", cls: PHOTO && second ? "mono-white" : "" }));
+          s.appendChild(ph);
+        });
+      }, { wide: true }));
     t.appendChild(cell("<b>Blur</b> (squint test)", s => s.appendChild(img(compact, { w: "54%", cls: "blur" }))));
     t.appendChild(cell(`<b>Print width</b> ${PRINT_MM} mm (true size at 100%)`, s => s.appendChild(img(c.primary, { w: PRINT_MM + "mm" }))));
     if (COMPETITORS.length) {

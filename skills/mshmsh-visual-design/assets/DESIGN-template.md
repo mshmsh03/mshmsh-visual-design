@@ -1,6 +1,6 @@
 # DESIGN.md
 
-The design contract for this project. Every decision lands here. Read it before changing anything, and add to it after every pick. Delete the sections the project doesn't use (a logo job has no Packaging section; a poster has no Identity section).
+The design contract for this project. Every decision lands here. Read it before changing anything, and add to it after every pick. Delete the sections the project doesn't use (a logo job has no Packaging section; a poster has no Identity section). Review and Could not check stay in every project.
 
 ## Brief
 - **For:** who uses it, where, on what device or in what place (shelf, wall, hand, phone feed)
@@ -80,6 +80,13 @@ The design contract for this project. Every decision lands here. Read it before 
 ## Decisions
 | Date | Decision | Picked | Over | Why / their words |
 |---|---|---|---|---|
+
+## Review (step 7: fill in before hand-off)
+Look score: _/20, or `Review skipped: why`. What was fixed and what was left:
+-
+
+## Could not check (print colour, the sign material, a scan in the shop, the client's eyes)
+-
 
 ## Declined (don't offer again)
 -

@@ -22,12 +22,14 @@ An identity is a set of marks and rules the client will use for years, mostly wi
 Read what exists first (an old logo, the sign, the menu, the Instagram page, product photos). Then ask only what's missing, in one or two rounds:
 
 - **The name, exactly, in every script.** Spelling, spacing and capitals in Latin, Kurdish and Arabic are facts only the client knows. Never transliterate or translate a name yourself (`rtl-kurdish-arabic.md` section 6).
+- **What the name and the picture mean locally.** Say the name aloud as speakers of the client's other languages would (Kurdish, Arabic, English, and Turkish or Persian where they live nearby): does it sound like, or mean, something rude, sad or silly? Look at the picture, the colour and any number the same way (an animal, a hand sign, a colour tied to mourning). You cannot settle this alone: ask the client or a local speaker, and write in DESIGN.md what nobody checked.
 - **Where the mark has to live.** The common set: shop sign, Instagram avatar (a circle), favicon, app icon, cup or bag, sticker, stamp, uniform embroidery, invoice, delivery box, vehicle. The smallest and harshest of these decide the architecture.
 - **Who sees it, and in what state.** A customer glancing at a kiosk while walking past, a manager reading a quote. The audience's three seconds matter more than the founder's taste.
 - **Personality as "this, not that".** Three pairs, each written by the client or picked from options: "warm, not cute", "serious, not cold", "local, not folkloric". Adjectives alone ("modern", "premium") mean nothing until a "not" pins them down.
 - **The competitor wall.** Collect 6 to 12 marks of the nearest competitors in the same city and online, at the same size, in one image. Options are judged against this wall, not in isolation.
 - **What's fixed.** Existing equity worth keeping (a colour customers know, a shape on the old sign), and hard constraints (must embroider, must work in one colour, must fit a round sticker).
 - **Applications in budget.** Which pieces will actually be made in the next year. Design and test for those.
+- **How big the client is:** one shop (or one person), a business (several branches or products) or an organisation. It sets the size of the hand-off and the guide (sections 8 and 9). Run `python scripts/handoff.py plan --size <their size> --name <brand>` once, so you know the package before you start. A one-shop bakery once got 155 files it could not use.
 
 Fill the inventory in `directions.md` section 2. For identities it is the main source of ideas: the name's meaning, the place, the product's materials, the shop's rituals, the old sign.
 
@@ -107,7 +109,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 
 **Colour:**
 - One or two core brand colours, a neutral pair (dark and light, tinted from the brand), and at most one or two accents. Grow them from the inventory (`directions.md` section 7), never the category default.
-- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (ask the printer which profile; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
+- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
 - Compute the contrast of every text and background pair with `scripts/contrast.py` and list the allowed pairs.
 - A one-colour rule: which colour the mark takes when only one ink is available.
 
@@ -129,7 +131,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 
 ## 8. The guidelines document
 
-Small businesses need 8 to 20 pages, written for the cashier who makes the Instagram post and the print shop that makes the sign:
+Written for the cashier who makes the Instagram post and the print shop that makes the sign. Size it to the client (the same sizes as section 9): a shop 2 to 4 pages, a business 6 to 10, an organisation 12 to 20. The list below is the full set; a shop keeps items 1 to 4, 7 and 9, on one page each at most.
 
 1. The idea in two lines, and the logo set (primary, compact, smallest).
 2. **Clear space,** given as a multiple of a part of the mark (for example the height of the letter ک or of the symbol), drawn on the logo.
@@ -145,24 +147,31 @@ Make it as a doc or design artifact (or a PDF built from HTML with `shoot.mjs --
 
 ## 9. The hand-off package
 
+Size it to the client, and give each person only the files they use. A bakery's owner can't use 155 files; a sign maker needs one folder. `python scripts/handoff.py plan --size shop|business|organisation --name <brand>` prints the exact tree; `check` tests the finished folder against it.
+
+**Shop** (one shop or one person; about 30 files, guide of 2 to 4 pages). The owner prints a sign, bags and a stamp and posts on Instagram.
+
 ```
-<brand>-identity/
-  01-logo/
-    primary/   full-colour, one-colour-black, one-colour-white, on-brand  (SVG, PDF, PNG 512/1024/2048, JPG for email)
-    compact/   same set
-    smallest/  same set
-  02-digital/  favicon.ico (16/32/48), apple-touch-icon 180, icon-192, icon-512, social avatar 1080 (circle-safe)
-  03-print/    CMYK PDFs of the logo set, Pantone notes if any
-  04-fonts/    links and licences (OFL files only)
-  05-guidelines/  the guidelines PDF
-  06-applications/  the mockups and any finished pieces
-  README  what's where, colour values, contacts
+<brand>-handoff/
+  README.txt            what is in each folder, the colour values, who to ask
+  01-for-the-owner/     primary and compact: full colour, black, white. SVG for any size + one PNG each
+  02-for-the-sign-maker/ vector artwork in the print colours (SVG + PDF, text outlined), one-colour black, a plain note
+  03-for-the-printer/   the bag file (PDF), a one-ink version, the stamp as a one-colour positive at true size, a plain note
+  04-for-online/        avatar 1080, favicon, app icons
+  05-guide/             the guide PDF
+  06-fonts/             one file naming the fonts and their licences (OFL)
 ```
 
-- File names say variant, colour and size: `hawraman-primary-black-1024.png`.
-- Vector is the source of truth; every PNG and JPG is exported from it. Never deliver only raster.
+**Business** (several products or branches; about 60 to 90 files, guide of 6 to 10 pages): the same folders, with three marks (primary, compact, smallest) in four colourways, a CMYK PDF per mark for the printer, three avatars, a cover and a share card, a colour-values file and an examples folder.
+
+**Organisation** (many people and pieces; up to about 150 files, guide of 12 to 20 pages): four marks, SVG plus three PNG sizes, CMYK PDFs for every colourway, templates and examples.
+
+- A client who asked for more gets more. Say what they asked for and why in DESIGN.md, and pass `--allow-over "reason"` to `check`.
+- File names say mark, colour and size: `hawraman-primary-black-1024.png`.
+- Vector is the source of truth; every PNG and JPG is exported from it. Never deliver only raster. Text in every SVG and print PDF is outlined.
 - PNGs are trimmed to the visible edge (no invisible padding), on transparent backgrounds.
-- Check every exported file opens and looks right, and list what you couldn't check (embroidery, sign material, print colour).
+- Check every exported file opens and looks right, and list what you couldn't check (embroidery, sign material, print colour) under "Could not check" in DESIGN.md.
+- Don't hand over until DESIGN.md has a Review section (workflow step 7): a score, or "Review skipped" and why. `check` fails without it.
 
 ## 10. Originality and trademarks
 
@@ -179,7 +188,7 @@ Make it as a doc or design artifact (or a PDF built from HTML with `shoot.mjs --
 - [ ] Every colour has HEX, RGB, CMYK (and Pantone where printed with spot inks); allowed text pairs computed.
 - [ ] Fonts licensed for the use; only OFL files delivered.
 - [ ] Guidelines cover clear space, minimum sizes, colour values, misuse and applications.
-- [ ] Package complete, files open, names consistent, vector sources included.
+- [ ] Package fits the client's size (`handoff.py check` passes, or `--allow-over` with the reason in DESIGN.md), each person has their own folder, files open, names consistent, vector sources included, and the review (step 7) is written in DESIGN.md.
 - [ ] Sanity search done and stated as not legal advice.
 
 Sources this file learned from: the logo-design and brand-identity skills in rampstackco/claude-skills (MIT) for the architecture, application-context and hand-off ideas, restated here; see THIRD-PARTY-NOTICES.md.

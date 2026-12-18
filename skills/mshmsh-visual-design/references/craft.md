@@ -63,7 +63,7 @@ A price list is Read even when its brand is loud: the brand lives in precise det
 
 **Dark grounds are designed, not inverted:** a tinted deep ground (e.g. a warm black made from the brand colour with its saturation nearly off, like #16120F), panels a step lighter, softer light text, brand colour on the frame, no glow. A brand brown as the ground with darker brown panels looked "muddy".
 
-**Screen colour and print colour differ:** bright RGB colours dull in CMYK. Check brand colours against a printed proof before promising them (`print.md`).
+**Screen colour and print colour differ:** bright RGB colours dull in CMYK. Run `scripts/cmyk.py colours` on the palette to see the printed value and the shift, then check brand colours against a printed proof before promising them (`print.md` section 3).
 
 **Reasons a client can check.** Give a colour option reasons from this client: the product, the place, the competitor wall, the print process. Don't quote colour-psychology figures. The popular ones ("colour raises brand recognition by 80%", "62 to 90% of a first judgment is colour") trace back to no published study. What research does support is fit: people judge whether a colour suits the product. A colour is also only an asset where the competitors don't share it: in a hand count of the 100 most valuable global brands (2026), 30 marks were blue, 25 black or one-colour and 22 red, so blue sets nobody apart by itself.
 

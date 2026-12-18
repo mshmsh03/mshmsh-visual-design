@@ -80,13 +80,14 @@ Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594
 - Kurdish and Arabic versions are mirrors of the Latin master, not the same layout with right-aligned text: the reading path, arrows, sequences, and the side the image sits on all flip (`rtl-kurdish-arabic.md` section 4).
 - Dates, times, prices, phone numbers, handles and URLs sit in isolated left-to-right runs, with the digits the client picked.
 - Every string Claude wrote goes on the "Text to check" list for a native read before anything is published or printed.
+- Kurdish and Arabic text that wraps to two or more lines needs line height 1.55 to 1.85 (a single line of display text may be tighter). `node scripts/tells.mjs <html>` measures it, and checks the dots and marks don't collide when you open it up.
 
 ## 7. Photos, colour and contrast
 
 - Real photos of the real place, product and people (`craft.md` section 6). One strong crop beats four weak photos.
 - Strong, flat colour fields carry posters well; pick them from the brand and the inventory, not a trend.
 - Contrast holds outdoors and under kiosk light: body text at least 4.5:1 and large text 3:1, measured on the real background. Go a step darker and heavier for print (`print.md` section 3).
-- Bright screen colours dull in CMYK; check brand colours before promising them on a printed poster.
+- Bright screen colours dull in CMYK. Run `scripts/cmyk.py colours` on the palette before promising it on a printed poster; where the shift is big, use the printable colour on screen too (`print.md` section 3).
 
 ## 8. Making the files (code, Canva, Figma)
 
@@ -114,6 +115,8 @@ No fake urgency ("only 2 left" when it isn't true), invented reviews, follower c
 - [ ] Contrast measured on the real background; print colours checked for CMYK.
 - [ ] Dates, prices, phones and handles correct and isolated left-to-right; Kurdish and Arabic checked by a native speaker.
 - [ ] Every format of a campaign seen side by side.
+- [ ] No three identical panels or row of equal cards: one is the hero, or the set is one object.
+- [ ] No web-button shapes (a solid pill with a few words) on a printed piece.
 - [ ] QR codes and links tested from the exported file.
 
 Sources this file learned from: the poster-designer skill in alterlab-ieu/alterlab-fc-skills (MIT), restated in this skill's words, with social sizes and safe zones from Instagram's and Meta's published guidance as summarised in November 2026; see THIRD-PARTY-NOTICES.md.

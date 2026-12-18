@@ -42,8 +42,8 @@ Restart Claude Code, then type `/mshmsh-visual-design`, or just ask for design h
 
 ## What you need
 
-- Node.js 22 or newer and Chrome or Edge, for rendering pieces, comparison pages, logo sheets and pack mockups (`scripts/shoot.mjs`).
-- Python 3.8 or newer for the direction dealer, the recommendation check, the contrast checker and the barcode tool. `python -m pip install fonttools brotli` adds the font glyph checker.
+- Node.js 22 or newer and Chrome or Edge, for rendering pieces, comparison pages, logo sheets and pack mockups (`scripts/shoot.mjs`), and for the print-piece check (`scripts/tells.mjs`).
+- Python 3.8 or newer for the direction dealer, the recommendation check, the contrast checker, the barcode tool, the print-colour tool and the hand-off check. `python -m pip install fonttools brotli` adds the font glyph checker.
 
 ## How it works
 
@@ -52,17 +52,17 @@ Restart Claude Code, then type `/mshmsh-visual-design`, or just ask for design h
 3. **Directions** (for new work and redesigns). It deals five directions that differ in structure, not just colour, and grounds each in what only this client has. The recommendation goes, by a fixed rule, to the one only this client has that passes the tests, not to the familiar one. Logos first differ in architecture (wordmark, letter symbol, seal...), packs in the structure of the front shown as a range, illustration in style family, posters and print in layout. They are built as real mockups and shown side by side in your browser, next to the current version.
 4. **One decision at a time.** Every change becomes a question with 2 to 4 options. Each option has a preview, its cost, and a recommendation.
 5. **Only what you pick.** The picked option is applied, rendered again to prove it worked, and logged in `DESIGN.md`. Things you decline are remembered and never offered again.
-6. **Review.** A look score out of 20 (hierarchy, type, colour, layout, and how specific it is to the client), a visual-load check at the real sizes, and the checklists for logos, packs, illustration and graphic pieces, with every finding offered as a choice, never fixed silently.
+6. **Review.** A look score out of 20 (hierarchy, type, colour, layout, and how specific it is to the client), a visual-load check at the real sizes, and the checklists for logos, packs, illustration and graphic pieces, with every finding offered as a choice, never fixed silently. Logos are scored too. The score and what couldn't be checked go into `DESIGN.md`, and the hand-off check fails without them.
 
 Say "you decide" to hand a decision back, mix options ("A's colours with C's type"), or answer "not nice" to go back and get fresh options.
 
 ## What it designs
 
-- **Logos and identities:** the brief ("this, not that", the competitor wall), mark architectures with a primary, compact and favicon-grade mark, Kurdish and Latin lockups designed together, drawing marks as clean SVG, a test sheet for every candidate (16 px, app icon masks, one colour, reversed, blur, print size, competitor wall), colour values in HEX, RGB, CMYK and Pantone, a guidelines document and a complete hand-off package.
+- **Logos and identities:** the brief ("this, not that", the competitor wall), mark architectures with a primary, compact and favicon-grade mark, Kurdish and Latin lockups designed together, drawing marks as clean SVG, a test sheet for every candidate (16 px, app icon masks, one colour, reversed, blur, print size, competitor wall), colour values in HEX, RGB, CMYK and Pantone, a guidelines document and a hand-off package sized to the client (a one-shop business gets about 30 files).
 - **Packaging and labels:** the converter's dieline and its layers, the front's hierarchy with shelf, arm's-length and thumbnail tests, ranges and variants, the legal information (including Iraq's Arabic labelling rules), barcodes at exact GS1 sizes, inks, white ink and finishes, Kurdish on packs, a 3D box and jar mockup, and a preflight list.
 - **Illustration:** a written style sheet, ten style families, production routes (SVG in code, drawn, generated then rebuilt), characters, local motifs and patterns, and rules for generated images.
 - **Graphic pieces:** one message and three reading levels, grids and mirrored reading paths, type sizes for distance and phones, current social sizes and safe zones (including Instagram's 3:4 grid), templates and series, and making it in code, Canva or Figma.
-- **Print:** menus, business cards, letterheads and flyers, with bleed, type on paper, and building and checking print-ready PDFs.
+- **Print:** menus, business cards, letterheads and flyers, with bleed, type on paper, building and checking print-ready PDFs, and what each colour will look like on paper, with RGB PDFs turned into CMYK.
 - **Free resources:** a vetted list of free tools, fonts, icons, illustration and photo sources with their licences, packaging tools, references and learning resources (`references/resources.md`).
 
 ## Kurdish fonts that really work
@@ -98,6 +98,9 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 | `skills/mshmsh-visual-design/scripts/deal.py` | Deals five design directions at random, each from a different family (print, identities, packs, illustration, graphic pieces), so options aren't the usual default |
 | `skills/mshmsh-visual-design/scripts/recommend.py` | Marks the option a comparison page recommends by a fixed rule: something only this client has, passes its tests, looks like nothing known |
 | `skills/mshmsh-visual-design/scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size |
+| `skills/mshmsh-visual-design/scripts/cmyk.py` | Print colour: what a screen colour prints as and how far it shifts, RGB PDFs made CMYK (brand colours pinned with `--map`), a PDF colour check, and screen-beside-print swatches |
+| `skills/mshmsh-visual-design/scripts/handoff.py` | A hand-off sized to the client (a shop about 30 files, a business 60 to 90, an organisation up to about 150), and a check that the review was written down |
+| `skills/mshmsh-visual-design/scripts/tells.mjs` | Flags repeated identical panels, web-button shapes and tight Kurdish or Arabic lines on a print piece or post made in HTML |
 | `skills/mshmsh-visual-design/assets/compare.html` | The side-by-side comparison page |
 | `skills/mshmsh-visual-design/assets/logo-sheet.html` | Every logo test on one sheet |
 | `skills/mshmsh-visual-design/assets/pack-mockup.html` | A 3D box and jar mockup from flat panel artwork |

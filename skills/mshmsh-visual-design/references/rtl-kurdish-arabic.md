@@ -41,6 +41,7 @@ Seen working:
 - **"Arabic" is not "Kurdish".** Many popular Arabic Google Fonts lack Sorani letters (checked 2026-10-22 and again 2026-12-17, when 30 of the 62 families tagged `arabic` failed): Alexandria, Almarai, Cairo, Changa, El Messiri, Lalezar, Lemonada, Markazi Text, Rakkas and Rubik miss ڕ ڵ ە ۆ ێ, and Readex Pro and Tajawal miss even پ چ ژ ک گ ی. Full coverage list in `catalogs.md` section 4.
 - **One family per script per document.** Never mix two Kurdish faces inside one language's content.
 - **Pair by voice and weight.** A heavy food-brand Latin (Montserrat Black) wants a heavy Kurdish face (Adelle ExtraBold), not a light text face.
+- **Poems, culture nights and heritage pieces** can take a calligraphic face for the one big headline line, with a plain reading face for everything else. Safe display faces (each covers every Sorani letter, `catalogs.md` section 4): Aref Ruqaa, Amiri, Katibeh, Reem Kufi. Before offering one, run `glyph_check.py <font> --sets kurdish,punct-ar` on the real headline, because Aref Ruqaa and Reem Kufi lack some Arabic punctuation. Show it as one option beside a plain pairing. Never nastaliq for Sorani, and one display face per piece.
 - **Symbols are font characters too.** ➜ ✎ ® • and box-drawing characters have printed as boxes or wrong shapes. Use SVG icons for UI symbols, and check every special character with `glyph_check.py --scan <src>`.
 - Fallback stack: brand face, then a wide-coverage face (IBM Plex Sans Arabic or Noto Sans Arabic), then `system-ui`.
 
@@ -48,7 +49,7 @@ Seen working:
 
 - **Size compensation.** Arabic-script letter bodies are short next to Latin capitals, so the same point size reads smaller. Factors that worked: about 1.15x in print and 1.14x on the web for a bold display pair, 1.1x in a Flutter theme, and 1.09x for a text face in Word. **This is a choice to offer**: render 3 sizes side by side (for example 1.06x / 1.10x / 1.14x) and let them pick. At a first, larger guess, the Kurdish was judged to look bigger than the English. Ink-height measurements mislead, so the eye decides.
 - Don't scale Latin digits (prices) by the Kurdish factor.
-- **Line height:** about 1.55 for headings and 1.6 to 1.85 for text. Latin-tight leading (1.05 to 1.15) made diacritics hit the line above.
+- **Line height:** about 1.55 for headings and 1.6 to 1.85 for text. Latin-tight leading (1.05 to 1.15) made diacritics hit the line above. `node scripts/tells.mjs <html>` flags any Arabic-script block of two or more lines set under 1.5; one line of display text is left alone.
 - **Never:** letter-spacing (positive or negative, because it breaks the joins), uppercase emphasis (the script has no case), text stroke, synthetic italics, or letter-by-letter animation. Emphasise with weight, size or colour instead. Animate whole words or lines, or reveal intact text with a mask.
 - Every tracked Latin style (eyebrows, buttons, labels) must reset under right-to-left: `ltr:tracking-wide`, or `:lang(ckb) { letter-spacing: normal }`.
 - English labels that rely on spaced capitals become slightly larger plain text in Kurdish.
@@ -75,6 +76,7 @@ Seen working:
 ## 6. Words: who writes the Kurdish
 
 - The person's or the client's own Kurdish wording always wins. List every string Claude wrote in DESIGN.md under "Text to check".
+- **The client's text is theirs to the last mark:** the words, the spelling, the punctuation, the line breaks and the digits as they typed them. A poem's commas and a colon are part of the poem. If the layout needs one changed (a comma that splits a line badly, a colon that looks odd), show the piece both ways and ask. Never drop, add or move a mark silently.
 - Keep the client's spelling exactly, including their keyboard letters. If they typed ی ک, don't swap in Arabic ي ك. Flag any deviation; never fix it silently.
 - Never literally translate a brand name (one site invented an Arabic brand name the client had never used), and never transliterate a personal name (it invents a spelling). Latin names stay Latin.
 - Kurdish Sorani is `ckb` (lang attribute and locale). Kurmanji in Latin script is `kmr` and runs left-to-right.
@@ -91,3 +93,4 @@ Seen working:
 - `python scripts/glyph_check.py <font files> --scan <files>`: every character the piece uses, against the real fonts.
 - `node scripts/shoot.mjs <file> <out> --dir=rtl`: a quick look at the mirrored layout of an HTML piece. Do the proper check on the final exports in each language.
 - Read the Kurdish renders yourself: joins intact, no clipped diacritics, digits as chosen, isolated runs in the right place.
+- Compare the client's text with the piece character by character: words, punctuation, line breaks and digits. Every difference was asked about and is listed in DESIGN.md under "Text to check".

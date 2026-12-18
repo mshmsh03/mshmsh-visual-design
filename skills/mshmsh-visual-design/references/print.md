@@ -38,7 +38,8 @@ Print forgives nothing after the run. This file covers building print pieces wit
 - **Minimum sizes:** nothing below 7.5 pt on a business card (a first scale was too small and was raised twice), 9 to 10 pt body on menus, and prices at least body size and bold enough to scan.
 - Kurdish and Arabic sizing and line height follow `rtl-kurdish-arabic.md` (about 1.15x in print for bold display pairs).
 - **Contrast is worse on paper.** Light grey text and thin weights disappear, so go a step darker and heavier than on screen. "Not very clear" meant darker and larger.
-- **Colour:** screens are RGB and presses are CMYK. Brand colours can shift, especially bright oranges, greens and blues. Ask for one printed proof before the run. For spot-colour work (bags, stickers), the ink is the colour and the file only marks where it goes.
+- **Colour:** screens are RGB and presses are CMYK. Brand colours can shift, especially bright oranges, greens and blues. Check the palette early: `python <skill>/scripts/cmyk.py colours "#D9A02E" "#1F2A5A"` gives the CMYK, what it prints as, and the shift in plain words. Show the printed value beside the screen value in colour options. For a big colour field (a poster ground, a pack), use the printable colour on screen too (the tool names it when the shift is big) and tell the client. The numbers are an estimate for a typical coated-paper press: still ask for one printed proof before the run. For spot-colour work (bags, stickers), the ink is the colour and the file only marks where it goes.
+- **Black:** text, thin lines and barcodes in black ink alone (K only), so they stay sharp. A big dark area (a poster ground, a dark panel) in black ink alone prints as a flat dark grey: use the printer's rich black there (a common build is C60 M40 Y40 K100; ask for theirs). `cmyk.py pdf` makes every black K only, so tell the printer which areas need their rich black, or pin the ground's colour with `--map` when no text uses that colour.
 - **Images:** 300 dpi at final size. Vector for logos and line art.
 - **QR codes:** keep the quiet zone (at least four modules of white around the code) and test-scan the printed proof.
 - **Never print a year into a date field.** It goes stale.
@@ -49,7 +50,9 @@ Print forgives nothing after the run. This file covers building print pieces wit
 - **HTML + CSS to PDF** handles Kurdish/Arabic shaping and bidi properly. Keep the data at the top of the file so text fixes are one-line edits.
   - **Chrome (easiest on Windows):** `node <skill>/scripts/shoot.mjs card.html <out> --pdf --name=card`. Set `@page { size: 91mm 61mm; margin: 0 }` (trim + bleed), draw backgrounds to the page edge, keep text inside the safe zone, and give each side its own page with `break-after: page`. Chrome writes no TrimBox or crop marks: tell the shop the trim size (85 x 55), or draw crop marks yourself in the bleed area.
   - **WeasyPrint** (where it installs): `@page { size: 85mm 55mm; bleed: 3mm; marks: crop }` writes TrimBox and crop marks for you.
+- **RGB or CMYK file:** ask the printer. Digital print shops often take RGB; a CMYK file removes the surprise. For CMYK: `shoot.mjs --pdf`, then `python <skill>/scripts/cmyk.py pdf in.pdf out.pdf --map "#E5471B=0,80,95,0"` (one `--map` per brand colour pins it to the numbers in the brand guide; the rest comes from the model), then `cmyk.py check out.pdf --cmyk`. It changes colours of shapes, lines and text only. Images stay RGB: convert them in a free image editor (GIMP or Krita) or ask the printer. If it says it can't change the PDF safely, export again from Chrome or ask the printer to convert. In the hand-off, say the colours were converted by a model, not by the printer's profile, and that a proof decides.
 - **Embed the real fonts** (`@font-face` with local files). In a sandbox, embed as base64 woff2, because a blocked font host falls back silently.
+- **Static font files for print.** Chrome writes a variable font file (a name like `Vazirmatn[wght].ttf`) into the PDF as Type 3 fonts, and some print shops' file checks flag them. Use one static file per weight: the Google Fonts download has them in its `static` folder, or cut one from the variable file with `python -m fontTools.varLib.instancer "Vazirmatn[wght].ttf" wght=700 -o Vazirmatn-Bold.ttf` (glyph-check the result). `cmyk.py check` says when a PDF has Type 3 fonts.
 - **Browser print traps:** JavaScript-revealed content never appears in a programmatic PDF, background colours are off by default, and a dark-mode machine has printed a black page. So force the light palette in print CSS, use `break-inside: avoid` per card, and pre-split long lists with a continuation label.
 - **Imposition (office printing):** an 8-up A4 sheet with crop marks. For duplex, flip on the long edge and mirror the back columns. Check each back page by eye (on the right-to-left side, the panel goes on the right).
 - **Editable letters (.docx):** decoration goes in the header/footer as one anchored artwork behind text, never in the text flow. See `rtl-kurdish-arabic.md` section 7 for the right-to-left traps (`w:szCs`, `w:bidi`).
@@ -58,6 +61,7 @@ Print forgives nothing after the run. This file covers building print pieces wit
 ## 5. Checking the files
 
 Measure; don't eyeball:
+- `cmyk.py check file.pdf [--cmyk]` for the colour mode (RGB and CMYK colour commands, image colour spaces), fonts and page boxes; `--cmyk` fails while any RGB colour is left in shapes or text.
 - `pdfinfo file.pdf` for page size and boxes, `pdffonts file.pdf` for every font embedded (subset is fine).
 - Render each page to PNG at 300 dpi and look at it: Kurdish joins, digits, the logo's edge, and nothing in the bleed that should be inside.
 - Pixel-scan margins when symmetry matters ("margins not equal" was a rejection).
@@ -72,10 +76,9 @@ Measure; don't eyeball:
 
 ## 7. Handing over
 
-- One folder named `FINAL - Ready to Print` with:
-  - the print-shop PDF (bleed, crop marks if asked, fonts embedded),
-  - an A4 PDF for proofing or office printing,
-  - 300 dpi PNG previews (re-export these whenever the PDF changes),
-  - the overview sheet of options if the client is still choosing.
+- Give each person only the files they use, and scale the count to the job: a shop needs a handful of files, not a hundred. For a logo package, `identity.md` section 9 and `scripts/handoff.py` set the size.
+  - **The printer or sign maker** gets one folder with the print-shop PDF (bleed, crop marks if asked, fonts embedded or text outlined), one-colour versions for a stamp, a cut or a one-ink run (a stamp at true size), and a plain note: sizes, colours, what to cut or print.
+  - **The owner** gets a folder named `FINAL - Ready to Print` with an A4 PDF for proofing or office printing, 300 dpi PNG previews (re-export these whenever the PDF changes), and the overview sheet of options if the client is still choosing.
+  - The person posting online gets square and screen sizes in their own folder, never the print files.
 - Mark superseded files clearly ("outdated, don't print from these") or move them out. Use versioned file names, and update every note that names a file.
 - Recommend printing one proof sheet before the full run, and say what you could not check (paper, ink shift, the shop's cutter).
