@@ -49,7 +49,7 @@ Seen working:
 
 - **Size compensation.** Arabic-script letter bodies are short next to Latin capitals, so the same point size reads smaller. Factors that worked: about 1.15x in print and 1.14x on the web for a bold display pair, 1.1x in a Flutter theme, and 1.09x for a text face in Word. **This is a choice to offer**: render 3 sizes side by side (for example 1.06x / 1.10x / 1.14x) and let them pick. At a first, larger guess, the Kurdish was judged to look bigger than the English. Ink-height measurements mislead, so the eye decides.
 - Don't scale Latin digits (prices) by the Kurdish factor.
-- **Line height:** about 1.55 for headings and 1.6 to 1.85 for text. Latin-tight leading (1.05 to 1.15) made diacritics hit the line above.
+- **Line height:** about 1.55 for headings and 1.6 to 1.85 for text. Latin-tight leading (1.05 to 1.15) made diacritics hit the line above. `node scripts/tells.mjs <html>` flags any Arabic-script block of two or more lines set under 1.5; one line of display text is left alone.
 - **Never:** letter-spacing (positive or negative, because it breaks the joins), uppercase emphasis (the script has no case), text stroke, synthetic italics, or letter-by-letter animation. Emphasise with weight, size or colour instead. Animate whole words or lines, or reveal intact text with a mask.
 - Every tracked Latin style (eyebrows, buttons, labels) must reset under right-to-left: `ltr:tracking-wide`, or `:lang(ckb) { letter-spacing: normal }`.
 - English labels that rely on spaced capitals become slightly larger plain text in Kurdish.
