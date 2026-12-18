@@ -20,6 +20,9 @@ The rule, best first; ties keep the page order:
 An option that fails a test is never recommended; if every option fails, nothing is.
 The current version (id "0") is there to compare with and is not ranked.
 
+The rule is for the rounds that choose an idea: the direction, and the colours. A round about a
+size, a pairing or an arrangement has nothing to rank; its mark is set by hand, from the brief.
+
 Usage:
     python recommend.py .design-options/01-direction/index.html           # check the page's mark
     python recommend.py .design-options/01-direction/index.html --write   # set it
@@ -37,6 +40,9 @@ WORD = re.compile(r"[A-Za-z_$][\w$]*")
 ASK = {"only": 'what in it only this client has, or "" for a category idea',
        "looksLike": 'what it resembles (the category\'s default, a known mark), or "" if nothing',
        "fails": "the tests it fails, or [] if none"}
+BY_HAND = ("Nothing to rank: no option says what in it is only theirs or what it looks like. This rule is for "
+           "the rounds that choose an idea (the direction, the colours). For a size, a pairing or an arrangement, "
+           "set the recommended mark by hand, with the reason from the brief.")
 
 
 def skip(s, i):
@@ -156,6 +162,9 @@ def main():
         print(f"Can't read the options on {a.page}: {e}", file=sys.stderr)
         return 2
 
+    if not any(k in o for o in options if str(o.get("id")) != "0" for k in ASK):
+        print(BY_HAND, file=sys.stderr)
+        return 2
     errors, ranked = [], []
     ids = [str(o.get("id", "")) for o in options]
     errors += [f"id {i!r} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
@@ -178,6 +187,9 @@ def main():
         return 2
     if not ranked:
         print("No options to rank (only the current version).", file=sys.stderr)
+        return 2
+    if not any(o["only"].strip() or o["looksLike"].strip() for o in ranked):
+        print(BY_HAND, file=sys.stderr)
         return 2
 
     passing = [o for o in ranked if tier(o) is not None]

@@ -10,13 +10,15 @@
   (keys 1-9 or the arrow keys switch). An option is either:
     src   - a page to load in a frame (a sibling mockup like "a.html", or a dev-server URL)
     shots - screenshots made with scripts/shoot.mjs: { "desktop": "a-1440x900.png", "phone": "a-390x844.png" }
-  For new work every option also answers three things, shown under its note:
+  On a round that chooses an idea for new work (the direction, the colours), every option also
+  answers three things, shown under its note:
     only      - what in it only this client has, from the inventory ("" for a category idea)
     looksLike - what it resembles: the category's default, a known mark, a competitor ("" if nothing)
     fails     - the tests it fails: small sizes, one colour, the thumbnail, the print size, a meaning
                 that could go wrong ([] if none)
-  Then `python scripts/recommend.py <this page> --write` sets "recommended" by rule. Keep OPTIONS
-  as JSON (quoted keys) so the script can read it. When changing existing work, put the current
+  Then `python scripts/recommend.py <this page> --write` sets "recommended" by rule. For a size, a
+  pairing or an arrangement, leave them out and set "recommended" by hand, with the reason from the
+  brief. Keep OPTIONS as JSON (quoted keys) so the script can read it. When changing existing work, put the current
   version first: { "id": "0", "name": "Current", "note": "The piece as it is today.", "src": "current.html" }
   The person picks in Claude Code; this page is only for looking.
 -->

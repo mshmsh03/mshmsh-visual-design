@@ -205,6 +205,18 @@ else:
     r = py(rec, p, "--write")
     step("the current version (id 0) is shown but not ranked", r.returncode == 0 and re.search(r"^Recommend B\b", r.stdout, re.M)
          and marked(p) == ["B"], r.stdout + r.stderr)
+    p = page([{"id": k, "name": f"{n}x", "note": "How big the Kurdish sits next to the English.", "src": "a-primary.svg",
+               "only": "", "looksLike": "", "fails": []} for k, n in (("A", "1.06"), ("B", "1.12"), ("C", "1.20"))],
+             "size-round.html")
+    before = p.read_text(encoding="utf-8")
+    r = py(rec, p, "--write")
+    step("a round with nothing only theirs and nothing it looks like (a size) is left to a mark set by hand, not page order",
+         r.returncode == 2 and "by hand" in r.stderr and "Recommend " not in r.stdout
+         and p.read_text(encoding="utf-8") == before, r.stdout + r.stderr)
+    r = py(rec, page([{"id": "A", "name": "One English line", "note": "", "src": "a-primary.svg"},
+                      {"id": "B", "name": "Mirrored pair", "note": "", "src": "b-primary.svg"}], "lockup-round.html"))
+    step("a page whose options answer none of the three is told to set the mark by hand, not to add empty answers",
+         r.returncode == 2 and "by hand" in r.stderr and 'add "only"' not in r.stderr, r.stdout + r.stderr)
     js = ('[\n  // written by hand\n  { id: "A", name: \'Tandoor sun\', only: "the tandoor", looksLike: "sunrise logos", fails: [] },\n'
           '  { id: "B", name: "Rays", only: "the dots of the ژ", looksLike: \'\', fails: [], },\n]')
     p = page(None, "roj-js.html", raw=js)
