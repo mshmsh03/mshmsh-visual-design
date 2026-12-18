@@ -945,8 +945,12 @@ def fonts_of(doc):
         else:
             desc = doc.resolve(v.get("FontDescriptor"))
         emb = sub == "Type3" or (isinstance(desc, dict) and any(k in desc for k in ("FontFile", "FontFile2", "FontFile3")))
-        out.append({"name": str(v.get("BaseFont", "Type3 font")), "embedded": bool(emb)})
+        out.append({"name": str(v.get("BaseFont", "Type3 font")), "embedded": bool(emb), "type3": sub == "Type3"})
     return out
+
+
+TYPE3 = ("Type 3 fonts: Chrome writes these for a variable font file (a name like Vazirmatn[wght].ttf), and some "
+         "print shops' file checks flag them. Use static font files, one per weight, and export again (print.md section 4).")
 
 
 def inspect_pdf(path):
@@ -1003,6 +1007,8 @@ def cmd_check(a):
             if r["inline_images"] or r["shadings"]:
                 print("  also: %d inline images, %d gradients (their colours are not checked)" % (r["inline_images"], r["shadings"]))
             print("  fonts: %s" % ("; ".join("%s (%s)" % (f["name"], "embedded" if f["embedded"] else "NOT embedded") for f in r["fonts"]) or "none"))
+            if any(f.get("type3") for f in r["fonts"]):
+                print("  " + TYPE3)
             if a.cmyk:
                 print("  " + ("FAIL: %d RGB colour command%s left in page content" % (left, "" if left == 1 else "s")
                               if left else "OK: no RGB colour in page content"))

@@ -193,10 +193,22 @@ def visible_files(pkg):
     return out
 
 
+def package_candidates(folder):
+    """In a project folder (one with DESIGN.md), the folders that could be the package: work folders
+    (names starting with _ or ., such as _build or .design-options) are set aside."""
+    if not (folder / "DESIGN.md").exists():
+        return []
+    return sorted(d for d in folder.iterdir() if d.is_dir() and not d.name.startswith((".", "_")))
+
+
 def find_package(folder):
-    """The folder with the logo files. A project folder (DESIGN.md plus one folder) points at that one folder."""
-    subs = [d for d in folder.iterdir() if d.is_dir() and not d.name.startswith(".")]
-    if (folder / "DESIGN.md").exists() and len(subs) == 1:
+    """The folder with the logo files. In a project folder that is the one named like `<brand>-handoff`
+    (what `plan` makes), or the only folder left once the work folders are set aside."""
+    subs = package_candidates(folder)
+    named = [d for d in subs if d.name.lower().endswith("-handoff")]
+    if len(named) == 1:
+        return named[0]
+    if len(subs) == 1:
         return subs[0]
     return folder
 
@@ -258,6 +270,10 @@ def check(folder, size, allow_over=None):
     pkg = find_package(folder)
     files = visible_files(pkg)
     errors, over, warnings = [], [], []
+    subs = package_candidates(folder)
+    if pkg == folder and len(subs) > 1:
+        warnings.append("I counted everything in %s (%s). If the hand-off is one of these folders, give me that one, "
+                        "or name it <brand>-handoff as `plan` does." % (folder.name, ", ".join(d.name for d in subs)))
     roles = {}
     for rel in files:
         d = rel.rsplit("/", 1)[0] if "/" in rel else ""

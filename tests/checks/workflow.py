@@ -28,12 +28,17 @@ def under(text, heading):
     return rest[:end.start()] if end else rest
 
 
-def tiny_pdf(content):
-    """A one-page PDF with an uncompressed content stream and a classic cross-reference table."""
+def stream(data, extra=b""):
+    return b"<< %s/Length %d >>\nstream\n" % (extra, len(data)) + data + b"\nendstream"
+
+
+def tiny_pdf(content, resources=b"<< >>", more=()):
+    """A one-page PDF with an uncompressed content stream and a classic cross-reference table.
+    `more` adds objects from number 5 on, for the page's resources to point at."""
     objs = [b"<< /Type /Catalog /Pages 2 0 R >>",
             b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 283 170] /Contents 4 0 R /Resources << >> >>",
-            b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream"]
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 283 170] /Contents 4 0 R /Resources %s >>" % resources,
+            stream(content), *more]
     out = bytearray(b"%PDF-1.4\n")
     offs = []
     for i, body in enumerate(objs, 1):
@@ -149,3 +154,31 @@ def run(ctx):
     code, said = convert(OCHRE, "ochre-ground")
     ctx.step("cmyk.py pdf adds no rich-black note when nothing became K only",
              code == 0 and "rich black" not in said.lower(), said)
+
+    # 5. Found by the 3.3.0 check builds: Chrome writes a variable font file into a PDF as Type 3 fonts.
+    text = b"BT /F1 24 Tf 20 60 Td <01> Tj ET\n"
+    fonts = b"<< /Font << /F1 5 0 R >> >>"
+    type3 = tiny_pdf(text, fonts, (
+        b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] /FontMatrix [0.001 0 0 0.001 0 0] "
+        b"/CharProcs << /g1 6 0 R >> /Encoding << /Type /Encoding /Differences [1 /g1] >> "
+        b"/FirstChar 1 /LastChar 1 /Widths [500] >>",
+        stream(b"500 0 d0\n")))
+    truetype = tiny_pdf(text, fonts, (
+        b"<< /Type /Font /Subtype /TrueType /BaseFont /AAAAAA+Amiri-Bold /FirstChar 1 /LastChar 1 /Widths [500] "
+        b"/FontDescriptor 6 0 R >>",
+        b"<< /Type /FontDescriptor /FontName /AAAAAA+Amiri-Bold /Flags 4 /FontBBox [0 0 1000 1000] /ItalicAngle 0 "
+        b"/Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 7 0 R >>",
+        stream(b"font", b"/Length1 4 ")))
+    (w / "type3.pdf").write_bytes(type3)
+    (w / "truetype.pdf").write_bytes(truetype)
+    r = ctx.py(cp, "check", w / "type3.pdf")
+    said = r.stdout + r.stderr
+    ctx.step("cmyk.py check warns about Type 3 fonts and says to use static font files",
+             r.returncode == 0 and "type 3" in said.lower() and "static" in said.lower(), said)
+    r = ctx.py(cp, "check", w / "truetype.pdf")
+    said = r.stdout + r.stderr
+    ctx.step("cmyk.py check says nothing about Type 3 for a normally embedded font",
+             r.returncode == 0 and "type 3" not in said.lower(), said)
+    p4 = under(printing, "4. Building the files").lower()
+    ctx.step("print.md section 4: print PDFs use static font files, because a variable file becomes Type 3",
+             "static" in p4 and "type 3" in p4 and "instancer" in p4)

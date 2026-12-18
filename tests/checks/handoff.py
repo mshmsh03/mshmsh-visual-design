@@ -194,6 +194,38 @@ def run(ctx):
         f.write_text(SVG_TEXT, encoding="utf-8")
     r, o = say("check", p_hid, "--size", "shop")
     ctx.step("hidden folders such as .design-options are ignored", r.returncode == 0, o)
+    # work folders beside the package (the 3.3.0 logo build had _build and _fonts next to its package)
+    p_work = w / "shop-work"
+    build(p_work / "rojhelat-handoff", shop)
+    (p_work / "DESIGN.md").write_text(GOOD, encoding="utf-8")
+    for folder, count in (("_build", 30), ("_fonts", 14), ("src", 6)):
+        for i in range(count):
+            f = p_work / folder / f"file-{i}.txt"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("x", encoding="utf-8")
+    r, o = say("check", p_work, "--size", "shop")
+    ctx.step("a project folder with work folders beside the package (_build, _fonts, src): only <brand>-handoff is checked",
+             r.returncode == 0 and "rojhelat-handoff" in o, o)
+    p_any = w / "shop-any-name"
+    build(p_any / "logo-package", shop)
+    (p_any / "DESIGN.md").write_text(GOOD, encoding="utf-8")
+    for i in range(30):
+        f = p_any / "_build" / f"step-{i}.py"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x", encoding="utf-8")
+    r, o = say("check", p_any, "--size", "shop")
+    ctx.step("a package with any name beside a _build folder is found: work folders (_ and .) are set aside",
+             r.returncode == 0 and "logo-package" in o, o)
+    p_two = w / "shop-two"
+    build(p_two / "logo-files", shop)
+    (p_two / "DESIGN.md").write_text(GOOD, encoding="utf-8")
+    for i in range(6):
+        f = p_two / "src" / f"piece-{i}.html"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x", encoding="utf-8")
+    r, o = say("check", p_two, "--size", "shop")
+    ctx.step("when it can't tell which folder is the package, check says what it counted and how to point at the package",
+             "logo-files" in o and "src" in o and "give me" in o.lower(), o)
 
     # ---- check: the same mark again and again, with the folder under budget ----------------
     dup = project("dup", shop + ["logo-files/rojhelat-primary-black-512.png", "logo-files/rojhelat-primary-black-2048.png",
