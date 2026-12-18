@@ -43,13 +43,13 @@ Restart Claude Code, then type `/mshmsh-visual-design`, or just ask for design h
 ## What you need
 
 - Node.js 22 or newer and Chrome or Edge, for rendering pieces, comparison pages, logo sheets and pack mockups (`scripts/shoot.mjs`).
-- Python 3.8 or newer for the direction dealer, the contrast checker and the barcode tool. `python -m pip install fonttools brotli` adds the font glyph checker.
+- Python 3.8 or newer for the direction dealer, the recommendation check, the contrast checker and the barcode tool. `python -m pip install fonttools brotli` adds the font glyph checker.
 
 ## How it works
 
 1. **It looks first.** It reads the brand files and any `DESIGN.md`, and renders the client's existing pieces at their real size in each language. For brand and print work it looks for the old logo, product photos, the printer's dieline and the legal text.
 2. **A short brief.** It asks only what it couldn't find: who it's for, what they should do, the brand, the languages, the print sizes or platforms, and where the work gets made (code, Canva or Figma). The answers are saved in `DESIGN.md`.
-3. **Directions** (for new work and redesigns). It deals three directions that differ in structure, not just colour, and grounds each in what only this client has. Logos first differ in architecture (wordmark, letter symbol, seal...), packs in the structure of the front shown as a range, illustration in style family, posters and print in layout. They are built as real mockups and shown side by side in your browser, next to the current version.
+3. **Directions** (for new work and redesigns). It deals five directions that differ in structure, not just colour, and grounds each in what only this client has. The recommendation goes, by a fixed rule, to the one only this client has that passes the tests, not to the familiar one. Logos first differ in architecture (wordmark, letter symbol, seal...), packs in the structure of the front shown as a range, illustration in style family, posters and print in layout. They are built as real mockups and shown side by side in your browser, next to the current version.
 4. **One decision at a time.** Every change becomes a question with 2 to 4 options. Each option has a preview, its cost, and a recommendation.
 5. **Only what you pick.** The picked option is applied, rendered again to prove it worked, and logged in `DESIGN.md`. Things you decline are remembered and never offered again.
 6. **Review.** A look score out of 20 (hierarchy, type, colour, layout, and how specific it is to the client), a visual-load check at the real sizes, and the checklists for logos, packs, illustration and graphic pieces, with every finding offered as a choice, never fixed silently.
@@ -95,7 +95,8 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 | `skills/mshmsh-visual-design/scripts/glyph_check.py` | Finds characters a font can't draw (boxes) |
 | `skills/mshmsh-visual-design/scripts/contrast.py` | WCAG contrast ratios |
 | `skills/mshmsh-visual-design/scripts/shoot.mjs` | Renders an HTML or SVG piece to PNG at any size, right-to-left, and to PDF for print |
-| `skills/mshmsh-visual-design/scripts/deal.py` | Deals design directions at random (print, identities, packs, illustration, graphic pieces) so options aren't the usual default |
+| `skills/mshmsh-visual-design/scripts/deal.py` | Deals five design directions at random, each from a different family (print, identities, packs, illustration, graphic pieces), so options aren't the usual default |
+| `skills/mshmsh-visual-design/scripts/recommend.py` | Marks the option a comparison page recommends by a fixed rule: something only this client has, passes its tests, looks like nothing known |
 | `skills/mshmsh-visual-design/scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size |
 | `skills/mshmsh-visual-design/assets/compare.html` | The side-by-side comparison page |
 | `skills/mshmsh-visual-design/assets/logo-sheet.html` | Every logo test on one sheet |

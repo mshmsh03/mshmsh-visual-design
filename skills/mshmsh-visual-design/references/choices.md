@@ -26,9 +26,9 @@ A change is one kind of edit with one visible effect, applied consistently where
 
 ## 2. Options worth choosing between
 
-- **Two to four options**, each a real answer that differs on the axis being decided. Three shades of the same idea is one option asked three times.
+- **Two to four options** for a decision, **four or five** for a new direction (`directions.md` section 3), each a real answer that differs on the axis being decided. Three shades of the same idea is one option asked three times.
 - **Structure, not just colour.** For directions, layouts and print pieces, options differ in structure (arrangement, hierarchy, what leads), not only in palette. Colour-only variants of a layout have been rejected before with "change the design too, not just the colours".
-- **Recommended first**, label ending in "(Recommended)", and the reason in its description: tied to the brief, the brand or the job of the page, not to taste in general.
+- **Recommended first**, label ending in "(Recommended)", and the reason in its description: tied to the brief, the brand or the job of the page, not to taste in general. On the rounds that choose an idea for new work (the direction, the colours), `recommend.py` picks it: the option only this client has that passes its tests (`directions.md` section 5).
 - **Every description names the cost.** What it changes, what it gives up, how big the change is ("fully round is a two-value change; softer and more playful").
 - **"Keep as is" last** when changing existing work and a slot is free. When all four slots carry real alternatives, they can still type "keep" in Other.
 - **Grow options from the project.** The brand guide, the client's fonts, their printed menu, the logo's colours, the radius the main buttons already use, the subject's world (materials, place, vernacular). The model's favourite default is not an option. See `directions.md` for the defaults to avoid.
@@ -39,6 +39,7 @@ A change is one kind of edit with one visible effect, applied consistently where
 ## 3. Asking with AskUserQuestion
 
 - Up to **4 questions per call**, 2 to 4 options each. Batch only questions that don't depend on each other. Palette waits for the direction; the price style waits for the menu layout.
+- **Five options don't fit** (the tool holds four): ask in text as in section 8, with the comparison page open, and say they can pick one, mix them, or name two to take further.
 - **Order: big to small** for builds and redesigns: direction, then structure, then the system (colour, type, spacing, shapes), then parts of the piece, then details and polish. Big picks make small questions simpler.
 - **Order: worst first** for tweaks and polish: start with the most visible part of what they complained about (the headline breaking onto three lines), so even an interrupted session fixes what bothered them.
 - **Fewer rounds, not fewer questions.** The person's time is the number of rounds. Whenever decisions don't depend on each other (the price style, the divider and the section titles of the same menu), ask them in one call.
@@ -100,10 +101,10 @@ Before and after:
    - *Social posts and posters:* each option exported at its real pixel size, and shown at phone size next to the full size (`graphic.md` section 3).
    - When changing existing work, add the **current version** as the first card, named "Current". Never blend the options into one.
    - **Keep previews light.** Show what the decision is about, not the whole piece every time: crop to the part being decided, use `--jpeg` for every preview, and delete renders that a newer round replaced. A headline decision should cost kilobytes, not the 65 MB one test run produced.
-3. **Page.** Copy `assets/compare.html` to `.design-options/<nn-topic>/index.html` and fill in its CONFIG block (question, context, options with `src` or `shots`, recommended flag).
+3. **Page.** Copy `assets/compare.html` to `.design-options/<nn-topic>/index.html` and fill in its CONFIG block (question, context, options with `src` or `shots`, recommended flag). On the rounds that choose an idea for new work (the direction, the colours), give each option its `only`, `looksLike` and `fails`, and let `python <skill>/scripts/recommend.py .design-options/<nn-topic>/index.html --write` set the recommended flag (`directions.md` section 5). For a size, a pairing or an arrangement, set it by hand, with the reason from the brief.
 4. **Look before showing.** Shoot it (`node <skill>/scripts/shoot.mjs .design-options/<nn-topic>/index.html .design-options/<nn-topic> --name=check`) and read the PNGs. Fix anything broken, such as an empty frame, a missing font or text running off the piece. A broken preview wastes their pick.
 5. **Open it for them.** Windows: `start "" ".design-options\<nn-topic>\index.html"`. macOS: `open`. Linux: `xdg-open`. Or use the browser tool if they work in Chrome.
-6. **Ask.** The option labels match the page letters ("A: Roast brown (Recommended)"). The preview field carries the three or four lines of spec, and the description carries the trade-off. Say in the question text that the comparison page is open in their browser.
+6. **Ask.** The option labels match the page letters ("A: Roast brown (Recommended)"). The preview field carries the three or four lines of spec, and the description carries the trade-off. Say in the question text that the comparison page is open in their browser. With five options, ask in text (section 8) with the same letters.
 7. **Keep the folder** until hand-off. They may combine options or go back to one, so never delete alternates mid-session.
 
 ## 6. After the pick
@@ -123,6 +124,7 @@ Before and after:
 | "you do you", "you decide", "do what's needed" | Pick the recommended option for this decision (or the rest of the queue if they said so). Say what you picked and why, keep the alternates, and log it as "decided for you" so they can reverse it. |
 | "not nice", "I don't like that design" | Revert to the version before, then offer fresh options. Don't restyle the rejected one. |
 | "too simple", "still missing something" | Add the brand's real material (artwork, photography, a bolder type moment, the logo's shapes). More boxes and lines won't fix it. |
+| "more", "I like them but I need more" | Keep the ones they liked and deal 4 or 5 new directions with `--exclude` (every id shown so far): new concepts, not variants of the ones shown. |
 | "undo", "revert to the first design" | An exact instruction: do it, and log it. |
 | "show both", "decide later" | Keep both, log it as Open, and carry on with independent decisions. |
 | No, skip, or unticked | Keep as is and add it to Declined. Never offer it again unless they bring it up. |

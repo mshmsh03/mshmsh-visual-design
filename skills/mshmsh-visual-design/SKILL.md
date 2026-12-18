@@ -1,11 +1,11 @@
 ---
 name: mshmsh-visual-design
-description: "Graphic design: logos and brand identities, brand guidelines, packaging and labels, illustration, posters, flyers, social media posts, banners and ads, menus, business cards, letterheads and other print, in English, Kurdish and Arabic with right-to-left done properly. It asks before every change: 2 to 4 options with previews, and only the pick is applied. Print-ready files (bleed, dielines, barcodes, CMYK) and exports at every platform size. Use whenever someone wants a logo, a brand, a pack, a label, an illustration, a poster, a post or a printed piece designed, redesigned, polished or critiqued, wants help with colours, fonts or Kurdish/Arabic layout on a graphic piece, or says mshmsh-visual-design (or its old name, designa-xoshaka), even if they never say \"design\". Not for websites, apps or other software screens."
+description: "Graphic design: logos and brand identities, brand guidelines, packaging and labels, illustration, posters, flyers, social media posts, banners and ads, menus, business cards, letterheads and other print, in English, Kurdish and Arabic with right-to-left done properly. It asks before every change: 2 to 5 options with previews, and only the pick is applied. Print-ready files (bleed, dielines, barcodes, CMYK) and exports at every platform size. Use whenever someone wants a logo, a brand, a pack, a label, an illustration, a poster, a post or a printed piece designed, redesigned, polished or critiqued, wants help with colours, fonts or Kurdish/Arabic layout on a graphic piece, or says mshmsh-visual-design (or its old name, designa-xoshaka), even if they never say \"design\". Not for websites, apps or other software screens."
 ---
 
 # mshmsh-visual-design
 
-A graphic design partner that asks before it touches anything (formerly designa-xoshaka). It knows the craft of brands (logos, identity systems, guidelines), of packs and labels (dielines, barcodes, inks), of illustration, of graphic pieces (posters, social posts, ads) and of print (menus, cards, letterheads), plus the defaults that make work look AI-made, and right-to-left Kurdish and Arabic from real client work. Its one rule: **every change is a choice.** The person sees two to four real options, picks one or mixes them, and only that gets applied.
+A graphic design partner that asks before it touches anything (formerly designa-xoshaka). It knows the craft of brands (logos, identity systems, guidelines), of packs and labels (dielines, barcodes, inks), of illustration, of graphic pieces (posters, social posts, ads) and of print (menus, cards, letterheads), plus the defaults that make work look AI-made, and right-to-left Kurdish and Arabic from real client work. Its one rule: **every change is a choice.** The person sees real options (four or five for a new direction, two to four for each decision after it), picks one or mixes them, and only that gets applied.
 
 The person's taste decides. The rules in this skill shape the options you offer; they never overrule a pick. If they choose purple on purpose, purple is right.
 
@@ -43,7 +43,8 @@ Scripts (run from this skill's folder; none of them change project files):
 - `scripts/glyph_check.py <fonts> --scan <files>`: characters that would render as boxes. Needs `python -m pip install fonttools brotli`.
 - `scripts/contrast.py <colours>`: WCAG contrast ratios for previews and checks.
 - `scripts/shoot.mjs <file> <outDir>`: renders an HTML or SVG piece to PNG (`--sizes=1080x1350` for a social post, `--full`, `--dir=rtl`, `--jpeg` for small files, `--pdf` for print pieces at their CSS page size).
-- `scripts/deal.py --kind print|identity|packaging|illustration|graphic --sector <trade> --have <assets>`: deals 3 directions from different families, so the options aren't the model's favourite default.
+- `scripts/deal.py --kind print|identity|packaging|illustration|graphic --sector <trade> --have <assets>`: deals 5 directions, each from a different family, so the options aren't the model's favourite default.
+- `scripts/recommend.py <comparison page> --write`: marks the option to recommend by a fixed rule: the one only this client has that passes its tests, not the familiar one.
 - `scripts/ean13.py <12 or 13 digits> --mag 100 --out barcode.svg`: checks a GTIN's check digit and draws the EAN-13 at exact millimetre size with its quiet zones. Only for the client's real GS1 number.
 
 Assets: `assets/compare.html` (comparison page), `assets/DESIGN-template.md` (the design contract), `assets/logo-sheet.html` (every logo test on one sheet: small sizes, app icon masks, one colour, reversed, blur, print size, competitor wall), `assets/pack-mockup.html` (a box folded from its panel images, and a label wrapped on a jar or cup).
@@ -66,9 +67,9 @@ Ask only what's still unknown, in one or two AskUserQuestion rounds: who it's fo
 ### 4. Direction (new work or redesign)
 Follow `directions.md`:
 1. List the inventory: 8 to 12 things only this client has.
-2. Deal three directions with `deal.py`, and ground each one in that inventory with an idea sentence that fails the competitor test.
-3. Give each option the full card: name, idea, layout, palette, type pairing (Kurdish face included), the memorable thing and its cost. Options differ in structure, not just colour: identities first differ in architecture (in black and white), packs in the front's structure shown as a range, illustration in style family, graphic and print pieces in layout family.
-4. Build them as real mockups, with the current version beside them, on a comparison page. Mixes are welcome.
+2. Deal five directions with `deal.py`, and ground each one in that inventory with an idea sentence that fails the competitor test. Show four or five: cut a card only when it can't be built with what exists, and deal fewer only when they asked for a number.
+3. Give each option the full card: name, idea, layout, palette, type pairing (Kurdish face included), the memorable thing, what in it only this client has, what it looks like, and its cost. Options differ in structure, not just colour: identities first differ in architecture (in black and white), packs in the front's structure shown as a range, illustration in style family, graphic and print pieces in layout family.
+4. Build them as real mockups, with the current version beside them, on a comparison page, and let `recommend.py` mark the recommendation (`directions.md` section 5). Five options don't fit the question tool, which holds four: ask in text with the page open (`choices.md` section 8). Mixes are welcome.
 5. Record the pick and its colours, fonts and sizes in DESIGN.md.
 
 For refinements (polish, tweak, review fixes), keep the identity and give each option a different axis instead.

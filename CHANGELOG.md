@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0 (2026-12-18)
+
+A test build of a bakery logo with 3.1.0 showed three directions and recommended the familiar one, an arch with a rising sun, though its own card said other sunrise logos look like it. The idea only that name could have (the dots of the ژ as rays) came second.
+
+- `deal.py` deals five directions by default, each from a different family. With five slots, the old fill-up dealt a second card of one family in 12 of 80 filter combinations; now a family is never dealt twice. The trade, the tone and recent deals only decide which come first; `--have` and `--exclude` still drop cards. When fewer families fit, fewer are dealt and the header says so.
+- New `scripts/recommend.py`. Every option on a comparison page answers `only` (what in it only this client has), `looksLike` (what it resembles) and `fails` (the tests it fails). The script marks the option to recommend by a fixed rule: passes its tests, then something only theirs, then looks like nothing found. The check fails when the page marks another option or none. The rule is for the rounds that choose an idea (the direction, the colours); for a size, a pairing or an arrangement it says to set the mark by hand.
+- `compare.html` shows the three answers under each option's note, keeps its options as JSON so the script can read them, and puts five phone-size options in one row.
+- `SKILL.md`, `directions.md`, `choices.md` and `identity.md`: four or five directions for new work, Only theirs and Looks like on the option card, asking in text when five options don't fit the question tool, and "more" means new concepts dealt with `--exclude`, not variants.
+- `tests/run.py`: 21 new checks (five directions from five families for every kind; 1,920 filtered deals that never repeat a family and put the trade and tone first; the recommendation rule on the bakery round). All 21 fail on 3.1.0. Fifteen faults put into the two scripts on purpose were all caught.
+- A fresh build of the same bakery logo with this version dealt five directions, and `recommend.py` recommended the one only this name has (the dots of the ژ drawn as suns) over a seal, a type pair, a samûn diamond and a sun rising from the tandoor. It cost about the same as the three-direction build: 20 minutes and 312k tokens, against 22 minutes and 301k.
+
 ## 3.1.0 (2026-12-17)
 
 Findings from a design research run (the logos of the 100 most valuable brands, every Arabic-script Google font, and what current sources say about AI-made work), kept to what this skill didn't already say.

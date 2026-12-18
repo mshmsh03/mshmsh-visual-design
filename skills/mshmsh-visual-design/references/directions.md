@@ -44,11 +44,11 @@ Then write the **idea sentence**: "On this piece, [one item from the inventory] 
 ## 3. Dealing directions and grounding them
 
 1. **Name the rut first:** the piece this category always ships, and its predictable opposite. Neither is an option, unless the person asks for it.
-2. **Deal:** `python scripts/deal.py --kind print|identity|packaging|illustration|graphic --sector <their trade> --have <what really exists> [--tone <tone>]`. It deals 3 directions from different families, filtered by the assets they have, and skips the ones dealt recently. Don't redeal because a card feels unfamiliar; redeal only when a card can't work (`--exclude <id>`) and say why.
+2. **Deal:** `python scripts/deal.py --kind print|identity|packaging|illustration|graphic --sector <their trade> --have <what really exists> [--tone <tone>]`. It deals 5 directions, each from a different family, filtered by the assets they have, and puts the ones dealt recently last. Show 4 or 5: people judge a direction by seeing a wide spread of real ideas, and three is too few to choose from. Don't redeal because a card feels unfamiliar; redeal only when a card can't work (`--exclude <id>`) and say why. If they asked for a number ("make him 3 options"), deal that many with `--options`.
 3. **Ground each card** in the inventory: the idea sentence, the client's real colours and fonts (or chosen ones with a reason), the real content. A dealt card is a structure; the client's world fills it.
 4. **Lock what's fixed.** Brand colours, brand fonts and the logo stay in every option unless the person opens them up. Then the options differ in structure, density and hierarchy, not in brand.
 5. **Add the person's own idea** if they gave one: it takes a slot.
-6. **The classic option.** One option may be "the category standard, done really well" when the client is conservative (contractors, official letters, formal companies have asked for exactly this). Label it honestly as the safe choice, and don't recommend it by default.
+6. **The classic option.** One option may be "the category standard, done really well" when the client is conservative (contractors, official letters, formal companies have asked for exactly this). Label it honestly as the safe choice. `recommend.py` puts it after every option with something only theirs, so it is recommended only when those fail a test.
 
 ## 4. The option card
 
@@ -56,25 +56,28 @@ Every option gets the same anatomy, at the same fidelity, so none wins by being 
 
 ```
 A. <Name>  (Recommended)
-   Idea:      On this piece, <inventory item> becomes <device>.
-   Layout:    <the piece in one sentence + an ASCII sketch>
-   Colour:    <strategy> · 4-6 hex with roles (contrast computed)
-   Type:      <Latin face/weight> + <Kurdish face/weight, size factor>
-   Memorable: <the one thing someone would describe an hour later>
-   Cost:      <honest risk: what it needs, what it gives up, how familiar it is>
+   Idea:        On this piece, <inventory item> becomes <device>.
+   Layout:      <the piece in one sentence + an ASCII sketch>
+   Colour:      <strategy> · 4-6 hex with roles (contrast computed)
+   Type:        <Latin face/weight> + <Kurdish face/weight, size factor>
+   Memorable:   <the one thing someone would describe an hour later>
+   Only theirs: <what in it no competitor could use, or "nothing: a category idea">
+   Looks like:  <the category default or known mark it resembles, or "nothing found">
+   Cost:        <honest risk: what it needs, what it gives up, the tests it fails>
 ```
 
-In AskUserQuestion, the label is the name. The description carries the idea and the cost. The preview carries the layout sketch plus the colour and type lines. For big choices, the comparison page shows each card built for real (`choices.md` section 5).
+In AskUserQuestion, the label is the name. The description carries the idea and the cost. The preview carries the layout sketch plus the colour and type lines. For big choices, the comparison page shows each card built for real (`choices.md` section 5), with Only theirs, Looks like and the failed tests in each option's `only`, `looksLike` and `fails`.
 
 ## 5. Checks before showing
 
-- **Distinct at thumbnail size.** If two options can only be told apart by their descriptions, cut one. Two real directions beat three padded ones.
+- **Distinct at thumbnail size.** If two options can only be told apart by their descriptions, replace one with a new card (`--exclude`). Real directions beat padded ones.
 - **Structure, not just colour.** Colour-only variants of one layout count as one option ("change the design too, not just the colours").
-- **Three colour worlds, not three shades** when colour is the axis: no shared dominant hue.
+- **Different colour worlds, not shades** when colour is the axis: no shared dominant hue.
 - **Family pass:** give each option a one-word family (poster, report, board, gallery...). If two share it, rework one.
-- **Sentence pass:** put the three idea sentences side by side. If two rhyme, rework one.
+- **Sentence pass:** put the idea sentences side by side. If two rhyme, rework one.
 - **Feasibility:** each option is buildable with assets that exist. Missing photos means a photo-led option is a lie.
 - **Every option is a good default.** No straw men.
+- **Recommend by rule, not by comfort.** Asked to recommend, a model picks the most familiar option, even when its own card says the look exists elsewhere: a bakery called Sunrise got an arch with a rising sun as the recommendation, while the idea only its name could have (the dots of the ژ as rays) came second. On the direction round, and the colour round after it, answer `only`, `looksLike` and `fails` for every option on the comparison page, then run `python scripts/recommend.py .design-options/<nn-topic>/index.html --write`. It recommends the option with something only this client has that passes its tests, and a familiar one only when every such option fails a test; say which test in the ask. A size, a pairing or an arrangement has nothing to rank: set that mark by hand, from the brief.
 - **One reference is a trap.** When the client gives a single reference ("like this poster"), name the one property they want from it (its hierarchy, its colour field, its restraint) and take only that. People shown one example reuse its features, flaws included, and rarely notice they did. Two or three references from different fields give a direction instead of a clone, and no option may be the reference with the logo swapped.
 
 ## 6. Refining: six axes and what words mean
