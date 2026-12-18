@@ -72,10 +72,9 @@ Measure; don't eyeball:
 
 ## 7. Handing over
 
-- One folder named `FINAL - Ready to Print` with:
-  - the print-shop PDF (bleed, crop marks if asked, fonts embedded),
-  - an A4 PDF for proofing or office printing,
-  - 300 dpi PNG previews (re-export these whenever the PDF changes),
-  - the overview sheet of options if the client is still choosing.
+- Give each person only the files they use, and scale the count to the job: a shop needs a handful of files, not a hundred. For a logo package, `identity.md` section 9 and `scripts/handoff.py` set the size.
+  - **The printer or sign maker** gets one folder with the print-shop PDF (bleed, crop marks if asked, fonts embedded or text outlined), one-colour versions for a stamp, a cut or a one-ink run (a stamp at true size), and a plain note: sizes, colours, what to cut or print.
+  - **The owner** gets a folder named `FINAL - Ready to Print` with an A4 PDF for proofing or office printing, 300 dpi PNG previews (re-export these whenever the PDF changes), and the overview sheet of options if the client is still choosing.
+  - The person posting online gets square and screen sizes in their own folder, never the print files.
 - Mark superseded files clearly ("outdated, don't print from these") or move them out. Use versioned file names, and update every note that names a file.
 - Recommend printing one proof sheet before the full run, and say what you could not check (paper, ink shift, the shop's cutter).
