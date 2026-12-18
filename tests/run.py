@@ -11,8 +11,9 @@
    numbers drawn by the script decode back to the same number (when zxing-cpp and Pillow are installed).
 6. The logo sheet, the pack mockup and a comparison page render in headless Chrome with the fixtures
    (when Node 22+ and Chrome are found).
+7. Every tests/checks/*.py with a run(ctx) function: one file per feature.
 """
-import importlib.util, json, pathlib, random, re, shutil, subprocess, sys
+import importlib.util, json, os, pathlib, random, re, shutil, subprocess, sys, traceback, types
 
 root = pathlib.Path(__file__).resolve().parent.parent
 sd = root / "skills" / "mshmsh-visual-design"
@@ -263,9 +264,14 @@ else:
 # 6. preview pages
 node = shutil.which("node")
 version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout if node else ""
-chrome = any(pathlib.Path(p).exists() for p in ("/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
-                                                 "/usr/bin/chromium", "/usr/bin/chromium-browser"))
-if not node or int(re.sub(r"\D", "", version.split(".")[0]) or 0) < 22 or not chrome:
+env = os.environ
+chrome = any(pathlib.Path(p).exists() for p in (
+    env.get("CHROME_PATH", ""), "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    *(f"{env.get(v, '')}\\{rel}" for v in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData") if env.get(v)
+      for rel in ("Google\\Chrome\\Application\\chrome.exe", "Microsoft\\Edge\\Application\\msedge.exe"))) if p)
+can_render = bool(node and int(re.sub(r"\D", "", version.split(".")[0]) or 0) >= 22 and chrome)
+if not can_render:
     skip("preview pages render", "needs Node 22+ and Chrome or Chromium")
 else:
     for f in (root / "tests" / "fixtures").glob("*.svg"):
@@ -285,6 +291,20 @@ else:
         pngs = list((out / "shots").glob(f"{name}-*.png"))
         big = pngs and pngs[0].stat().st_size > 30_000
         step(f"{html} renders ({pngs[0].stat().st_size // 1024 if pngs else 0} KB)", r.returncode == 0 and big, r.stdout + r.stderr)
+
+# 7. Further checks: every tests/checks/*.py that defines run(ctx). One file per feature, so features
+# built side by side never edit the same lines. ctx has root, sd (the skill folder), out, step, skip, py,
+# load, node, chrome and can_render (Node 22+ and a browser were found).
+ctx = types.SimpleNamespace(root=root, sd=sd, out=out, step=step, skip=skip, py=py, load=load,
+                            node=node, chrome=chrome, can_render=can_render)
+for f in sorted((root / "tests" / "checks").glob("*.py")):
+    try:
+        spec = importlib.util.spec_from_file_location(f"check_{f.stem}", f)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.run(ctx)
+    except Exception:
+        step(f"tests/checks/{f.name} runs", False, traceback.format_exc())
 
 print()
 if fails:
