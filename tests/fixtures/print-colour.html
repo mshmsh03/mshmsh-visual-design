@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print colour fixture</title>
+<style>
+  /* An ochre ground, black panels and text in a real font: what a café poster has. 100 x 60 mm. */
+  @page { size: 100mm 60mm; margin: 0 }
+  html, body { margin: 0; padding: 0 }
+  body { width: 100mm; height: 60mm; background: #D9A02E; position: relative; overflow: hidden;
+         font-family: "DejaVu Sans", "Segoe UI", Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .panel { position: absolute; left: 6mm; top: 6mm; width: 40mm; height: 48mm; background: #000000; color: #FFFFFF }
+  .panel p { margin: 6mm 4mm; font-size: 14pt; font-weight: 700 }
+  .accent { position: absolute; left: 52mm; top: 8mm; width: 40mm; height: 10mm; background: #E5471B }
+  .navy { position: absolute; left: 52mm; top: 22mm; width: 40mm; height: 10mm; background: #1F2A5A }
+  .text { position: absolute; left: 52mm; top: 38mm; width: 44mm; font-size: 12pt; color: #000000 }
+</style>
+</head>
+<body>
+  <div class="panel"><p>Shewi Shir</p></div>
+  <div class="accent"></div>
+  <div class="navy"></div>
+  <div class="text">Fresh bread, every morning</div>
+</body>
+</html>

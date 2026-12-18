@@ -86,7 +86,7 @@ Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594
 - Real photos of the real place, product and people (`craft.md` section 6). One strong crop beats four weak photos.
 - Strong, flat colour fields carry posters well; pick them from the brand and the inventory, not a trend.
 - Contrast holds outdoors and under kiosk light: body text at least 4.5:1 and large text 3:1, measured on the real background. Go a step darker and heavier for print (`print.md` section 3).
-- Bright screen colours dull in CMYK; check brand colours before promising them on a printed poster.
+- Bright screen colours dull in CMYK. Run `scripts/cmyk.py colours` on the palette before promising it on a printed poster; where the shift is big, use the printable colour on screen too (`print.md` section 3).
 
 ## 8. Making the files (code, Canva, Figma)
 

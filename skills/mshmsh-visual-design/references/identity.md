@@ -108,7 +108,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 
 **Colour:**
 - One or two core brand colours, a neutral pair (dark and light, tinted from the brand), and at most one or two accents. Grow them from the inventory (`directions.md` section 7), never the category default.
-- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (ask the printer which profile; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
+- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
 - Compute the contrast of every text and background pair with `scripts/contrast.py` and list the allowed pairs.
 - A one-colour rule: which colour the mark takes when only one ink is available.
 
