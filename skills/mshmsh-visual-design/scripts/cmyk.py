@@ -264,6 +264,8 @@ SHIFT_TEXT = {"close": "you will hardly see a difference",
               "big": "the screen colour cannot be printed"}
 LAST_LINE = ("These numbers are an estimate for a typical coated-paper press (a model, not your printer's profile); "
              "the printer's proof decides.")
+BIG_DARK = ("a big dark area (a poster ground, a dark panel) in K alone prints as a flat dark grey: use the "
+            "printer's rich black there (often C60 M40 Y40 K100; ask for theirs)")
 
 
 def hexs(rgb):
@@ -307,6 +309,7 @@ def cmd_colours(a):
             print("    use %s on screen too, so the client approves what will print" % x["use_on_screen"])
         if c == [0, 0, 0, 100]:
             print("    black text and thin lines are K only: never build them from four inks")
+            print("    " + BIG_DARK)
         if c == [0, 0, 0, 0]:
             print("    white is no ink: the paper")
     print(LAST_LINE)
@@ -859,6 +862,9 @@ def cmd_pdf(a):
             else:
                 cm = rgb_to_cmyk(rgb)
                 print("  %s -> %s%s" % (hexs(rgb), " ".join(str(v) for v in cm), "   (black: K only)" if cm == [0, 0, 0, 100] else ""))
+        if any(rgb not in maps and rgb_to_cmyk(rgb) == [0, 0, 0, 100] for rgb in used):
+            print("Black is K only now, which is right for text and thin lines. But " + BIG_DARK + ". Tell the printer "
+                  "which areas need it, or pin that colour with --map when no text uses it.")
     stay = []
     for k, v in sorted(image_spaces(doc).items()):
         if k not in ("DeviceGray", "DeviceCMYK", "mask (1-bit)"):

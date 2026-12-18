@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.3.0 (2026-12-18)
+
+The 3.1.0 test builds of a bakery logo and a poster left three gaps. The poster's print PDF was all RGB, with no way to see how its colours would print. The bakery's logo package had 155 files for one small shop. And the logo build never scored its look, while the poster scored itself against web tells and missed the print ones. Each gap now has a tool, and the workflow calls it at the step where it belongs.
+
+- New `scripts/cmyk.py`. `colours` gives a colour's CMYK, what it prints as on a coated-paper press (ISO 12647-2 data from the ICC's PC1 condition), the shift in plain words and the total ink, and names a printable colour to use on screen when the shift is big. `pdf` turns the RGB colours of a Chrome PDF into CMYK, with `--map` to pin brand colours to the brand guide's numbers. It never overwrites its input and refuses a PDF it can't change safely. `check --cmyk` fails while any RGB colour is left, and `swatches` draws screen beside print for colour options.
+- Black text and thin lines stay K only. `colours` and `pdf` also say that a big dark ground wants the printer's rich black, and `print.md` section 3 now has the rule `packaging.md` already had.
+- New `scripts/handoff.py`. `plan` prints a hand-off sized to the client: a shop gets about 30 files and a guide of 2 to 4 pages, a business 60 to 90 files, an organisation up to about 150. Each person (the owner, the sign maker, the printer, whoever posts online) gets their own folder. `check` fails a logo package that is over budget, or has live text in an SVG, a font missing from a PDF or a guide of the wrong length.
+- The review can't be skipped quietly. DESIGN.md has `## Review` (`Look score: N/20`, or `Review skipped:` and why) and `## Could not check`. `handoff.py check` fails without them, and the new `handoff.py review` checks them for any job, a poster as much as a logo. A logo is scored too, from its logo tests.
+- New `scripts/tells.mjs`. It renders a print piece's HTML and flags three or more identical panels, a solid pill that reads as a web button, and Kurdish or Arabic lines set under 1.5. `review.md` names the print and poster tells, and the logo sheet has a tile with the mark on a busy photograph.
+- Guidance: the client's text is theirs to the last mark (`rtl-kurdish-arabic.md` sections 6 and 8). A name is said aloud in the client's other languages before it is drawn (`identity.md` section 1). A poem or a culture night may take a calligraphic face, one of four that have every Sorani letter.
+- `SKILL.md`: the brief asks how big the client is, colour options show what each colour prints as, the review runs `tells.mjs` and ends in DESIGN.md, and the hand-off runs `handoff.py` and, for a CMYK file, `cmyk.py check`.
+- Tests: the run grows from 37 checks to 238 (one still needs zxing-cpp). Every new check failed before its change, and faults put into the tools and the guidance on purpose were all caught: 30 of 30 in `cmyk.py`, 23 of 23 in `handoff.py`, 18 of 18 in `tells.mjs`, 13 of 13 in the guidance and 31 of 31 in the workflow wiring. Section references inside one file are now checked too, which found a step in `review.md` pointing at a section that doesn't exist.
+
 ## 3.2.0 (2026-12-18)
 
 A test build of a bakery logo with 3.1.0 showed three directions and recommended the familiar one, an arch with a rising sun, though its own card said other sunrise logos look like it. The idea only that name could have (the dots of the ژ as rays) came second.

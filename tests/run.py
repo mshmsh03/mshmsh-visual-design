@@ -77,6 +77,15 @@ for f in [sd / "SKILL.md", *(sd / "references").glob("*.md")]:
         for n in map(int, re.findall(r"\d+", ref.group(2))):
             if n not in heads.get(target, set()):
                 bad.append(f"{f.name}: {ref.group(0)}")
+for f in (sd / "references").glob("*.md"):
+    # A bare "section N" in a reference file means a section of that same file.
+    text = f.read_text(encoding="utf-8")
+    for ref in re.finditer(r"\bsections? (\d+(?:(?:, | and | to )\d+)*)", text):
+        if re.search(r"\.md`?,? $", text[max(0, ref.start() - 40):ref.start()]):
+            continue
+        for n in map(int, re.findall(r"\d+", ref.group(1))):
+            if n not in heads[f.name]:
+                bad.append(f"{f.name}: {ref.group(0)} (in the same file)")
 step("every section reference points at a real section", not bad, "\n".join(bad))
 
 # 3. deal.py

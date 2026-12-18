@@ -3,10 +3,12 @@
 
   python handoff.py plan  --size shop|business|organisation [--name rojhelat] [--json]
   python handoff.py check <project folder> --size shop [--allow-over "reason"] [--json]
+  python handoff.py review <DESIGN.md or the project folder>
 
 `plan` prints the folder tree to build. `check` looks at the delivered folder and DESIGN.md:
 file count against the size's budget, the files each person needs, real vectors, fonts in PDFs,
 the guide's page count, and that DESIGN.md holds a Review and a "Could not check" list.
+`review` checks only that last part, for any job that is not a logo package (a poster, a label, a post).
 Exit 0 = fine, 1 = something to fix, 2 = bad command. Python 3.8+, standard library only.
 """
 import argparse
@@ -401,6 +403,24 @@ def cmd_check(a):
     return 1
 
 
+def cmd_review(a):
+    path = pathlib.Path(a.path)
+    design = path / "DESIGN.md" if path.is_dir() else path
+    if not design.is_file():
+        print("I can't find %s. Give me the project's DESIGN.md, or the folder it is in." % design, file=sys.stderr)
+        return 2
+    verdict, problems = read_review(design.read_text(encoding="utf-8", errors="replace"))
+    if verdict:
+        print("Review: " + verdict)
+    if problems:
+        print("FAILED. Fix these in %s before the hand-off:" % design)
+        for x in problems:
+            print("- " + x)
+        return 1
+    print("PASSED: %s holds the review and a Could not check list." % design)
+    return 0
+
+
 # ---------------------------------------------------------------- command line
 
 class Args(argparse.ArgumentParser):
@@ -426,9 +446,14 @@ def main(argv=None):
     ck.add_argument("--size")
     ck.add_argument("--allow-over", metavar="REASON", help="the client asked for more: say why")
     ck.add_argument("--json", action="store_true")
+    rv = sub.add_parser("review", help="check that DESIGN.md holds the review (any job, not only a logo package)")
+    rv.add_argument("path", help="DESIGN.md, or the project folder it is in")
     a = ap.parse_args(argv)
     if not a.cmd:
-        ap.error("Use `plan --size shop` to see what to build, or `check <folder> --size shop` to check it.")
+        ap.error("Use `plan --size shop` to see what to build, `check <folder> --size shop` to check it, "
+                 "or `review DESIGN.md` for any other job.")
+    if a.cmd == "review":
+        return cmd_review(a)
     if a.size not in SIZES:
         ap.error(ASK)
     return cmd_plan(a) if a.cmd == "plan" else cmd_check(a)

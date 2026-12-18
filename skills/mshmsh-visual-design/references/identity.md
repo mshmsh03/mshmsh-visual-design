@@ -29,6 +29,7 @@ Read what exists first (an old logo, the sign, the menu, the Instagram page, pro
 - **The competitor wall.** Collect 6 to 12 marks of the nearest competitors in the same city and online, at the same size, in one image. Options are judged against this wall, not in isolation.
 - **What's fixed.** Existing equity worth keeping (a colour customers know, a shape on the old sign), and hard constraints (must embroider, must work in one colour, must fit a round sticker).
 - **Applications in budget.** Which pieces will actually be made in the next year. Design and test for those.
+- **How big the client is:** one shop (or one person), a business (several branches or products) or an organisation. It sets the size of the hand-off and the guide (sections 8 and 9). Run `python scripts/handoff.py plan --size <their size> --name <brand>` once, so you know the package before you start. A one-shop bakery once got 155 files it could not use.
 
 Fill the inventory in `directions.md` section 2. For identities it is the main source of ideas: the name's meaning, the place, the product's materials, the shop's rituals, the old sign.
 

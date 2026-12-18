@@ -19,7 +19,8 @@ A review finds things and offers them. It never fixes anything by itself. Every 
 2. **Check.** `scripts/glyph_check.py --scan` if there are fonts, and `scripts/contrast.py` for any colour pair in doubt. For a print piece or post made in HTML, run `node scripts/tells.mjs <the HTML source>` (section 5).
 3. **Look score** (section 2) and **visual load** (section 4), with the tells (section 5) and the checklist at the end of the matching file (section 7). A logo gets the look score too, and is never skipped for being "only a logo": score it from the logo tests (`identity.md` section 5), so hierarchy is whether it reads at 16 px and blurred, type is the wordmark and the Kurdish next to it, colour is one-colour, reversed and on the brand colour, layout is clear space and the lockups, and "specific" is the cover test and the competitor wall.
 4. **Verify every finding before offering it.** Critiques have been wrong before. A defect on one piece of a series is usually in all of them, so when asked to check everything, check every piece, not a sample.
-5. **Report, then ask** (section 10). Be bounded: one batched inspection, one round of picked fixes, one confirming capture. Don't loop on your own.
+5. **Report, then ask** (section 6). Be bounded: one batched inspection, one round of picked fixes, one confirming capture. Don't loop on your own.
+6. **Write it down in DESIGN.md.** Under `## Review`: the line `Look score: N/20` (or `Review skipped:` and the reason), what was fixed and what was left. Under `## Could not check`: what only a proof, the material or the client can show (print colour, the sign material, a scan in the shop). `python scripts/handoff.py review DESIGN.md` checks both are there; for a logo package, `handoff.py check` checks them too.
 
 ## 2. The look score (/20)
 
