@@ -80,6 +80,7 @@ Use these as raw material, recoloured and redrawn to the style sheet (`illustrat
 - **The Dieline** and **Packaging of the World:** packaging work from around the world.
 - **NASA Graphics Standards Manual** (1976): a free PDF on nasa.gov and a classic example of what a guidelines document covers.
 - **Behance:** case studies that show process (sketches, rejected routes, applications), not just final shots.
+- **Logobook** (logobook.com): marks since the 1950s, shown in black and white and sorted by shape. Good for checking a candidate against what already exists.
 - Use references for what they teach (a structure, a hierarchy, a material), never to copy a look (`directions.md` section 9).
 
 ## 9. Learning and practice (for the person)
@@ -91,6 +92,8 @@ Share these when the person asks how to get better themselves, not inside client
 - **YouTube:** The Futur (branding and the business of design), Satori Graphics (graphic and logo design), Will Paterson (logo design and lettering).
 - **Practical Typography** (Matthew Butterick): a free online book on type that applies straight to posters, menus and guidelines.
 - **Practice briefs:** Sharpen.design and FakeClients generate free design briefs (logos, posters, packaging) for daily practice and portfolio pieces.
+- **Copywork:** rebuild a finished piece you admire as exactly as you can, and choose one that is stronger than your own work in the thing you want to grow (type, colour, layout). Then lay it over the original and note three things you missed. Erik Kennedy's free article on Learn UI Design explains the method. Copies are studies: they stay out of a portfolio unless labelled as studies.
+- **Critique:** show the work to someone whose judgement you trust and ask what they noticed first and what they would cut. A useful critique says why something fails against the goal of the piece and leaves the fix to you.
 - The best practice is real constraints: redesign a local shop's menu, label or sign as a study (never presented as commissioned work), in Kurdish and English, and print it.
 
 ## 10. Specs to check numbers against

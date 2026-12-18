@@ -75,6 +75,7 @@ In AskUserQuestion, the label is the name. The description carries the idea and 
 - **Sentence pass:** put the three idea sentences side by side. If two rhyme, rework one.
 - **Feasibility:** each option is buildable with assets that exist. Missing photos means a photo-led option is a lie.
 - **Every option is a good default.** No straw men.
+- **One reference is a trap.** When the client gives a single reference ("like this poster"), name the one property they want from it (its hierarchy, its colour field, its restraint) and take only that. People shown one example reuse its features, flaws included, and rarely notice they did. Two or three references from different fields give a direction instead of a clone, and no option may be the reference with the logo swapped.
 
 ## 6. Refining: six axes and what words mean
 

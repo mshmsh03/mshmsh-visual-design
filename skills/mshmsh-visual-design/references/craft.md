@@ -65,6 +65,8 @@ A price list is Read even when its brand is loud: the brand lives in precise det
 
 **Screen colour and print colour differ:** bright RGB colours dull in CMYK. Check brand colours against a printed proof before promising them (`print.md`).
 
+**Reasons a client can check.** Give a colour option reasons from this client: the product, the place, the competitor wall, the print process. Don't quote colour-psychology figures. The popular ones ("colour raises brand recognition by 80%", "62 to 90% of a first judgment is colour") trace back to no published study. What research does support is fit: people judge whether a colour suits the product. A colour is also only an asset where the competitors don't share it: in a hand count of the 100 most valuable global brands (2026), 30 marks were blue, 25 black or one-colour and 22 red, so blue sets nobody apart by itself.
+
 ## 4. Layout and spacing
 
 - **Structure follows the job.** Decide what the piece is for and what comes first, then let that decide the layout. Show the real product (the real menu, the real numbers) rather than abstract boxes.

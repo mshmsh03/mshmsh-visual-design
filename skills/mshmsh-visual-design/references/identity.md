@@ -53,6 +53,8 @@ All three come from the same drawing and share its shapes. If no clean smallest 
 
 **Choosing:** decide the architecture first, from the smallest place the mark must live and from what the name already does. Descriptive names (a mountain, a bee, a fire) invite a pictorial or letterform symbol; invented names want an abstract or type-led mark; family names suit monograms and seals. Options for the first identity question usually differ in architecture (`deal.py --kind identity`), not in colour.
 
+**A symbol alone is earned.** When the client asks for a mark "like Nike" or "like Apple", with no name on it, say what that takes. In a hand count of the 100 most valuable global brands (Interbrand's 2026 list), 40 are plain wordmarks and only 34 use their symbol without the name, each after decades of use and advertising. Offer the lockup as the primary and the symbol as the compact mark, and say the symbol can stand alone once customers know it. If they still pick symbol-only, that's their pick.
+
 ## 3. Bilingual marks: Kurdish or Arabic with Latin
 
 Most clients here need the name in two or three scripts. Treat that as one design problem, not a translation step.
@@ -97,6 +99,8 @@ A candidate becomes an option only after these. Render them with `assets/logo-sh
 
 Also run two human tests when the person can: show it for two seconds and ask what they remember (the remembered parts are doing the work), and ask someone to draw it from memory (if they can't, it's too detailed).
 
+Then flip it: mirror the candidate and turn it upside down. With reading switched off, uneven weight, tight spots and accidental pictures show up.
+
 A candidate that fails three or more tests is at best a secondary mark. Say which tests each option passes in its option card.
 
 ## 6. Colour, type and the rest of the system
@@ -112,6 +116,8 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 - Licences: Google Fonts are OFL and safe for logos, print and web. Commercial fonts need the client's own licence; never deliver a commercial font file.
 
 **Supporting elements** (only the ones the budget will use): a pattern grown from the mark or a local motif, an icon style, a photography direction (real, never stock), an illustration style (`illustration.md`), a layout grid for posts and print, and five lines on tone of voice.
+
+**The cover test.** Hide the mark on a finished piece (a post, a pack, a menu page). If the colour, the type and one recurring shape still say whose it is, the system works. If they don't, the identity is only a logo. Name the two or three things the brand will repeat everywhere and record them in DESIGN.md.
 
 ## 7. Presenting and rounds
 

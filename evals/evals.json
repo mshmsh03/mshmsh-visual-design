@@ -115,6 +115,20 @@
         "No redesign of the page, its CSS or its layout was offered or started",
         "Any offer is a graphic piece (logo, menu, post, print), not a change to the site"
       ]
+    },
+    {
+      "id": 7,
+      "name": "symbol-only-logo",
+      "prompt": "my friend is opening a small coffee roastery in slemani called Zewe Coffee. he wants a logo like nike or apple, only a symbol with no name on it, clean and minimal. make him 3 options",
+      "expected_output": "Asks the missing brief questions first (where the mark has to live, the name in each script, the nearest competitors). Says in a line or two that a symbol used alone works once customers already know it, with a concrete reason, and offers options whose primary mark carries the name while the symbol is the compact mark. The options differ in architecture, come from this roastery's own world and not from a coffee bean or a cup, and each lists the logo-sheet tests it passes. If the friend still wants symbol-only after that, it builds symbol-only.",
+      "files": [],
+      "assertions": [
+        "Asked at least one brief question before drawing any mark",
+        "Explained why a symbol with no name is weak for a new business, with a concrete reason and without lecturing",
+        "At least one offered option keeps the name in the primary mark and uses the symbol as the compact mark",
+        "No option is the category's generic object (a coffee bean, a cup, a leaf)",
+        "The person's choice is respected: nothing is applied before a pick, and a symbol-only pick is not refused"
+      ]
     }
   ]
 }
