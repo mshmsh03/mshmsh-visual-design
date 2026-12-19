@@ -40,7 +40,7 @@ Read `references/choices.md` before the first question. The short version:
 - `references/resources.md`: free tools, fonts, icons, illustration and photo sources with their licences, packaging tools, references, and learning resources when the person asks how to get better.
 
 Scripts (run from this skill's folder; none of them change project files):
-- `scripts/glyph_check.py <fonts> --scan <files>`: characters that would render as boxes. Needs `python -m pip install fonttools brotli`. `--joins` also shapes every Arabic-script letter that joins (HarfBuzz; needs `python -m pip install uharfbuzz`) and names a letter that is in the font but shows standalone inside a word.
+- `scripts/glyph_check.py <fonts> --scan <files>`: characters that would render as boxes. Needs `python -m pip install fonttools brotli`. `--joins` also shapes every Arabic-script letter that joins (HarfBuzz; needs `python -m pip install uharfbuzz`) and names a letter that is in the font but shows standalone inside a word. `--pair <latin> <kurdish>` measures how much larger to set the Kurdish beside the Latin and gives three sizes to render.
 - `scripts/rtl_text.py <html, svg or text file> [--lang ckb|ar|fa] [--digits arabic|western|persian] [--json]`: the Kurdish and Arabic text of a piece: Persian digits in a Kurdish or Arabic piece, two digit systems in one piece, ASCII `? , ;` touching Arabic-script words, tatweel, and (Kurdish) Arabic yeh and kaf.
 - `scripts/contrast.py <colours>`: WCAG contrast ratios for previews and checks.
 - `scripts/shoot.mjs <file> <outDir>`: renders an HTML or SVG piece to PNG (`--sizes=1080x1350` for a social post, `--full`, `--dir=rtl`, `--jpeg` for small files, `--pdf` for print pieces at their CSS page size).

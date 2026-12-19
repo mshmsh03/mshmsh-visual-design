@@ -47,7 +47,7 @@ Then three levels of reading: **1 second** (the focal point: one image, word or 
 
 **Phones:** a 1080 px wide post is shown about 2.5 to 3 times smaller on a phone. On a 1080 px canvas, nothing under about 32 px, details 36 to 48 px, headlines 80 px and up, at most about 20 words on a single post. Read the export at real phone size before showing it.
 
-Kurdish and Arabic follow `rtl-kurdish-arabic.md`: 1.09 to 1.15x the Latin size, open line height, never letter-spaced or stretched to fill a line.
+Kurdish and Arabic follow `rtl-kurdish-arabic.md`: a size started from `glyph_check.py --pair` (about 1.0x the Latin for a Kufi to 1.3x for a Naskh), open line height, never letter-spaced or stretched to fill a line.
 
 ## 4. Sizes and safe zones
 

@@ -15,6 +15,7 @@ Usage:
     python glyph_check.py Font.otf --text "ڕێگای ئازادی ٢٠٢٦"     # a specific string
     python glyph_check.py Font.otf --sets kurdish,digits        # pick sets
     python glyph_check.py Font.otf --joins --sets kurdish,arabic  # do the letters really join?
+    python glyph_check.py --pair Latin.ttf Kurdish.ttf          # how much larger to set the Kurdish
 
 Sets: kurdish, arabic, harakat, digits, digits-fa, punct-ar, latin, symbols.
 Format characters (ZWNJ, LRM, RLM...) are skipped: the shaping engine handles them.
@@ -22,7 +23,12 @@ Format characters (ZWNJ, LRM, RLM...) are skipped: the shaping engine handles th
 in its standalone shape inside a word. This shapes each joining letter alone, then with a zero width
 joiner after it (first form), on both sides (middle) and before it (last form), and fails a letter
 whose forms are the standalone glyph. Run it on any font before it goes into a Kurdish piece.
+--pair: at the same point size Kurdish reads smaller than Latin, by an amount that depends mostly on
+the Kurdish face. This measures the Latin x-height and capitals against the Kurdish letter bodies
+(و ه م ص: no dots, no tall stroke) and tall letters (ا ل ک), and gives the size at which each pair
+matches and a place to start between them (their geometric mean). Decide by eye from renders.
 Exit code: 1 if anything in the requested text/sets is missing from the stack or does not join, else 0.
+--pair exits 0, or 2 when a font is not what its place says (the Latin face first, the Kurdish second).
 """
 import argparse
 import io
@@ -173,9 +179,87 @@ def describe(ch):
     return f"{ch}  U+{ord(ch):04X}  {name}"
 
 
+PAIR_BODY = "وهمص"  # letter bodies with no dots and no tall stroke
+PAIR_TALL = "الک"  # alef, lam and keheh: the tall strokes
+
+
+def glyph_top(font, ch):
+    """Top of a character's outline in font units; None when the font lacks it or it has no outline."""
+    from fontTools.pens.boundsPen import BoundsPen
+    gid = (font.getBestCmap() or {}).get(ord(ch))
+    if gid is None:
+        return None
+    gs = font.getGlyphSet()
+    pen = BoundsPen(gs)
+    gs[gid].draw(pen)
+    return pen.bounds[3] if pen.bounds else None
+
+
+def pair_sizes(latin_path, kurdish_path):
+    """The Latin and Kurdish heights in ems and the size factors, or (None, problems)."""
+    import math
+    import statistics
+    from fontTools.ttLib import TTFont
+
+    def font(path):
+        return TTFont(path, fontNumber=0) if path.lower().endswith((".ttc", ".otc")) else TTFont(path)
+
+    lat, kur = font(latin_path), font(kurdish_path)
+    problems = []
+    os2 = lat["OS/2"] if "OS/2" in lat else None
+    x = getattr(os2, "sxHeight", 0) or glyph_top(lat, "x")
+    cap = getattr(os2, "sCapHeight", 0) or glyph_top(lat, "H")
+    if not x or not cap:
+        problems.append("the first font has no Latin x or H, so it isn't the Latin face (give the Latin face first)")
+    body = [v for v in (glyph_top(kur, c) for c in PAIR_BODY) if v]
+    tall = [v for v in (glyph_top(kur, c) for c in PAIR_TALL) if v]
+    if len(body) < 2 or len(tall) < 2:
+        problems.append("the second font has no Kurdish letters (%s, %s), so it isn't the Kurdish face" % (
+            " ".join(PAIR_BODY), " ".join(PAIR_TALL)))
+    if problems:
+        return None, problems
+    lu, ku = lat["head"].unitsPerEm, kur["head"].unitsPerEm
+    r = {"latin_x_height": x / lu, "latin_capitals": cap / lu,
+         "kurdish_bodies": statistics.median(body) / ku, "kurdish_tall": statistics.median(tall) / ku}
+    r["body_match"] = r["latin_x_height"] / r["kurdish_bodies"]
+    r["tall_match"] = r["latin_capitals"] / r["kurdish_tall"]
+    r["start"] = math.sqrt(r["body_match"] * r["tall_match"])
+    return {k: round(v, 3 if k.startswith(("latin", "kurdish")) else 2) for k, v in r.items()}, []
+
+
+def report_pair(paths, as_json):
+    import json
+    if len(paths) != 2:
+        print("--pair takes two fonts: the Latin face first, then the Kurdish one.", file=sys.stderr)
+        sys.exit(2)
+    r, problems = pair_sizes(*paths)
+    if problems:
+        for msg in problems:
+            print("--pair: " + msg, file=sys.stderr)
+        sys.exit(2)
+    if as_json:
+        print(json.dumps(r))
+        return
+    print("Latin   %s: x-height %.3f em, capitals %.3f em" % (os.path.basename(paths[0]), r["latin_x_height"], r["latin_capitals"]))
+    print("Kurdish %s: letter bodies (%s) %.3f em, tall letters (%s) %.3f em" % (
+        os.path.basename(paths[1]), " ".join(PAIR_BODY), r["kurdish_bodies"], " ".join(PAIR_TALL), r["kurdish_tall"]))
+    print("The Kurdish letter bodies match the Latin x-height at %.2fx the Latin size; its tall letters match"
+          " the Latin capitals at %.2fx." % (r["body_match"], r["tall_match"]))
+    if r["start"] <= 1.02:
+        print("Start at %.2fx: this Kurdish face already reads about as large as the Latin, so it needs no"
+              " enlarging." % r["start"])
+    else:
+        print("Start at %.2fx the Latin size, between the two: matching the bodies alone looks too big." % r["start"])
+    print("Render a real Kurdish line beside the Latin at %.2fx, %.2fx and %.2fx, side by side, and let the eye"
+          " decide." % (r["start"] - 0.04, r["start"], r["start"] + 0.04))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("fonts", nargs="+", help="font files (.ttf .otf .woff .woff2 .ttc)")
+    ap.add_argument("--pair", action="store_true",
+                    help="the Latin face, then the Kurdish face: how much larger to set the Kurdish")
+    ap.add_argument("--json", action="store_true", help="with --pair, print the numbers as JSON")
     ap.add_argument("--sets", help="comma-separated sets (default: %s)" % ",".join(DEFAULT_SETS))
     ap.add_argument("--text", help="check this exact text")
     ap.add_argument("--scan", help="check every character used in this folder or file")
@@ -193,6 +277,14 @@ def main():
     except ImportError:
         print("fontTools is not installed. Run:  python -m pip install fonttools brotli", file=sys.stderr)
         sys.exit(2)
+
+    if a.pair:
+        for path in a.fonts:
+            if not os.path.exists(path):
+                print(f"Font not found: {path}", file=sys.stderr)
+                sys.exit(2)
+        report_pair(a.fonts, a.json)
+        sys.exit(0)
 
     if a.joins:
         try:

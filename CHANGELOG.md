@@ -2,7 +2,7 @@
 
 ## 3.4.0 (2026-12-19)
 
-A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (116 in all).
+A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (126 in all).
 
 Print files, told honestly:
 - `cmyk.py pdf --bleed MM` writes TrimBox and BleedBox on every page (the trim is the page less the bleed on each side) and replaces any old ones.
@@ -26,6 +26,7 @@ Text the client never wrote:
 Fonts that really join:
 - `glyph_check.py --joins` shapes every Arabic-script letter that joins, alone and with a zero width joiner on each side (HarfBuzz), and names a letter whose joined forms are its standalone glyph: inside a word it would show cut off from its neighbours. Joining types come from Unicode's ArabicShaping.txt: a right-joining letter (ڕ, و) needs a last form, a dual-joining one a first and a last. Exit 1 on a finding, 2 without `uharfbuzz`.
 - Run on the 9 fonts `rtl-kurdish-arabic.md` picks and 19 more from `catalogs.md` section 4: all join every Sorani letter except Parastoo, whose ھ (U+06BE) has no end-of-word form; its row now says so. No false alarms on Noto Naskh Arabic, Vazirmatn, Noto Kufi Arabic and IBM Plex Sans Arabic. `rtl-kurdish-arabic.md` section 2 says to run it before a font goes into a Kurdish piece.
+- `glyph_check.py --pair <latin> <kurdish>` measures the Latin x-height and capitals against the Kurdish letter bodies (و ه م ص) and tall letters (ا ل ک), and gives a starting size and three sizes to render side by side. Measured on five Kurdish faces against six Latin ones, the Kurdish face decides: about 1.0x for Noto Kufi Arabic up to 1.21 to 1.29x for Noto Naskh Arabic, where the skill had said 1.09 to 1.15x for every pair. `rtl-kurdish-arabic.md`, `craft.md`, `identity.md` and `graphic.md` now give the spread and point to `--pair`.
 
 Logos:
 - New `scripts/logo_gaps.py`: gaps between inked shapes narrower than `--min-gap` (0.3 mm by default, marked as a rule of thumb: the research found no standard for it) at the logo's real width, with their place in mm. Exit 1 if any, 2 without Pillow.

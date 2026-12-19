@@ -39,7 +39,7 @@ A price list is Read even when its brand is loud: the brand lives in precise det
 - Measure 45 to 75 characters (about 65ch). Body leading 1.5 (1.45 to 1.6). Display leading 0.95 to 1.1.
 - Latin display tracking -0.02 to -0.04em, tighter as size grows. Body tracking 0. Small caps labels at most +0.03em.
 - Headlines: at most 2 lines and about 32 characters (do the arithmetic: characters per line ≈ line width ÷ (font size × 0.5)). Balance the line breaks by hand. More space above a heading than below it.
-- **Kurdish and Arabic follow their own rules** (no tracking, 1.55 to 1.85 leading, 1.09 to 1.15x size): see `rtl-kurdish-arabic.md`.
+- **Kurdish and Arabic follow their own rules** (no tracking, 1.55 to 1.85 leading, a size from about 1.0x the Latin for a Kufi to 1.3x for a Naskh, started from `glyph_check.py --pair`): see `rtl-kurdish-arabic.md`.
 
 **Details:** tabular figures for prices and tables; curly quotes; the `…` character; a non-breaking space between number and unit; secondary text is the same face in a muted colour, not a lighter weight; justify only with real hyphenation (never Kurdish or Arabic with stretched gaps); no centred paragraphs over 3 lines.
 
