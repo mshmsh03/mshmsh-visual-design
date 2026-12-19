@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install the barcode reader for the decode test
-        run: pip install zxing-cpp pillow
+      - name: Install the barcode reader and the font tools for the decode and join tests
+        run: pip install zxing-cpp pillow fonttools uharfbuzz
       - name: Tests
         run: python tests/run.py
