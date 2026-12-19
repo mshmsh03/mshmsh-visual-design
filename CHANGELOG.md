@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.1 (2026-12-19)
+
+- `shoot.mjs` and `tells.mjs` wait up to 60 s for the browser to start, where they waited 15. On GitHub's machine a cold start once took longer, and the check on main failed with "Chrome did not start". A browser that closes with an error before it is ready (a wrong `CHROME_PATH`, a missing library) is now reported at once, with its exit code, so the longer wait never slows down a real failure. A launcher that hands over to the browser and closes with exit code 0 is still waited for.
+- New test `tests/checks/browser_start.py`, for both scripts. A browser that starts 20 s late still gives a result: the test uses a shell script, or on Windows a small program built with the C# compiler that ships with Windows. Node in place of the browser is reported within 10 s, with exit code 9. A launcher that hands over is waited for. The first two checks failed before the change: each script gave up after 18 s on a Windows laptop. The third is a guard. Three wrong versions of the fix, planted on purpose in each script (the old 15 s wait, no stop when the browser closes, a stop even on exit code 0), were each caught.
+- The check that the changelog's newest entry is 3.3.0 now accepts a later one.
+
 ## 3.3.0 (2026-12-18)
 
 The 3.1.0 test builds of a bakery logo and a poster left three gaps. The poster's print PDF was all RGB, with no way to see how its colours would print. The bakery's logo package had 155 files for one small shop. And the logo build never scored its look, while the poster scored itself against web tells and missed the print ones. Each gap now has a tool, and the workflow calls it at the step where it belongs.
