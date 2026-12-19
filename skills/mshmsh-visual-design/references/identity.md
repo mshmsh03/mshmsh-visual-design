@@ -95,9 +95,15 @@ A candidate becomes an option only after these. Render them with `assets/logo-sh
 | On the brand colour | the right variant exists and passes contrast |
 | Blur (squint) | the silhouette is still distinctive |
 | Real print size | at 25 mm wide (a sticker, a card) the wordmark is legible |
+| Thin gaps | no gap between two shapes under about 0.3 mm at the real size (`logo_gaps.py`, below) |
+| Sticker cut | one closed outside shape, or a backing shape behind it (the sheet's "Sticker cut" cell) |
 | Embroidery and stamp | no hairlines, no tiny counters, at most 4 to 6 colours |
 | Sign at distance | readable at the distance customers see the shop from |
 | Competitor wall | it doesn't look like a neighbour at the same size |
+
+**Thin gaps.** A hairline gap between two shapes looks fine on screen and fills in when the mark is engraved, embossed or printed small. Render the SVG to a PNG with `scripts/shoot.mjs`, then run `python scripts/logo_gaps.py logo.png --width-mm 25`: it lists every gap under 0.3 mm with its place in mm and exits 1 if there is one. 0.3 mm is a rule of thumb for engraving and emboss with no standard or source address behind it: ask the maker for their own minimum and pass it as `--min-gap`. It needs Pillow (`python -m pip install pillow`).
+
+**Sticker cut.** A kiss-cut sticker is cut round the outside shape of the mark. The sheet's "Sticker cut" cell draws that thick outline. A mark that falls apart into islands (a letter and a floating dot) gets one outline per island, so it needs a backing shape (a circle or a rounded rectangle) behind it.
 
 Also run two human tests when the person can: show it for two seconds and ask what they remember (the remembered parts are doing the work), and ask someone to draw it from memory (if they can't, it's too detailed).
 

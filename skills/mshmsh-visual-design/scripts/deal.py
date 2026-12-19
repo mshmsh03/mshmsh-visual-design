@@ -41,9 +41,10 @@ import time
 D = []
 
 
-def d(kind, id, name, family, what, subject, layout, needs, fits, tones, watch, rtl=""):
+def d(kind, id, name, family, what, subject, layout, needs, fits, tones, watch, rtl="", local=""):
+    # local: a short phrase naming the visual source from Kurdistan and its trades the card is built on
     D.append(dict(kind=kind, id=id, name=name, family=family, what=what, subject=subject,
-                  layout=layout, needs=needs, fits=fits, tones=tones, watch=watch, rtl=rtl))
+                  layout=layout, needs=needs, fits=fits, tones=tones, watch=watch, rtl=rtl, local=local))
 
 
 # ---------------------------------------------------------------- print
@@ -95,6 +96,49 @@ d("print", "formal-centred", "Formal centred", "classic",
   "Everything on the centre axis; hierarchy by size and weight only.",
   [], ["letterhead", "card", "certificate", "company", "formal"], ["formal", "quiet"],
   "Honest conservative option; margins must be equal to the millimetre.")
+
+# Print directions built on a visual source from Kurdistan and its trades. Each needs nothing from the
+# client but their own name and details, and each says in `watch` what makes it pastiche.
+d("print", "sign-painter-board", "Sign painter's board", "signboard",
+  "The piece is lettered like a bazaar shop sign: a brush-painted name with a thin outline and a drop shadow, two or three flat paint colours on a plain board colour, a painted frame line.",
+  "The real sign above the client's shop or one from their street, photographed and traced for the letter shapes, not copied.",
+  "Name painted large across the top third, the details in a plainer hand below, the frame line inside the trim.",
+  [], ["menu", "cafe", "restaurant", "street-food", "shop", "flyer", "any"], ["bold", "playful", "warm"],
+  "Pastiche if it is a 'hand-painted' font dropped on a texture: the letters must be redrawn with real brush logic. No folkloric clip art in the corners.",
+  "A painted Kurdish name leads on the right, in its own brush-style Kurdish face; never a Latin brush style stretched over it.",
+  "hand-painted lettering of bazaar shop signs")
+d("print", "carpet-band-frame", "Carpet border frame", "band",
+  "The page is laid out like a carpet or kilim: a quiet field in the middle and a border of bands (a wide band, thin guard stripes) that carry the name, the date or the address.",
+  "The border's stripes and proportions come from a carpet or kilim the client owns or names, not from a pattern library.",
+  "Field with the main content, a border about 6 to 10% of the short side, the guard stripes as rules between the bands.",
+  [], ["menu", "letterhead", "card", "certificate", "hotel", "restaurant", "any"], ["warm", "formal", "luxury"],
+  "Costume if the border is a generic 'oriental' pattern. Use few bands, one real source, and keep text out of the busy bands. No sacred calligraphy as decoration.",
+  "The border is symmetric, so it does not flip; mirror only the text block inside it.",
+  "the border of a carpet or kilim")
+d("print", "tea-glass-pattern", "Tea glass and saucer pattern", "tea-pattern",
+  "The istikan (the small waisted tea glass) and its saucer, drawn from the side and from above as flat shapes, repeated into a pattern or set as a lone sign on a quiet ground.",
+  "The client's own glass and saucer, measured and traced, with their real rim band or gilt line.",
+  "A repeat on one edge or the back of the piece, a single big glass on the front, the details in a calm block.",
+  [], ["cafe", "restaurant", "menu", "tea", "bakery", "sweets", "card", "any"], ["warm", "playful", "quiet"],
+  "A cup icon is clip art: draw the waist and the saucer's real proportions, in two colours at most.",
+  "The pattern is symmetric and needs no mirroring; the text block follows the script's direction.",
+  "the istikan tea glass and its saucer")
+d("print", "ledger-receipt", "Shop ledger and receipt", "ledger",
+  "The piece borrows a shop's paper: ruled columns, a stamp, a numbered line, an amount in a box, a duplicate-pad corner.",
+  "The client's real receipt pad, ledger page or rubber stamp, photographed for its layout and type.",
+  "Ruled grid with the items as lines and the total boxed; a stamp as the only decoration, set at a slight angle.",
+  [], ["menu", "shop", "company", "card", "letterhead", "bakery", "pharmacy", "any"], ["warm", "technical", "playful"],
+  "Pastiche if it uses fake coffee stains or aged paper. Borrow the structure and type only, with the real details inside.",
+  "The ruled columns run right to left in Kurdish and Arabic, so the amount sits on the left end of its row.",
+  "the stamp and ledger look of a shop receipt")
+d("print", "dress-cloth-ground", "Dress cloth ground", "textile",
+  "The weave or print of a woven or printed dress cloth (a fine stripe, a small repeat, a coloured border) as a quiet ground or an edge band.",
+  "A swatch of the real cloth, photographed or scanned flat and redrawn in two or three colours.",
+  "Cloth as the whole back or the edge band; the front keeps a clear area for the text.",
+  [], ["card", "menu", "fashion", "boutique", "hotel", "gift", "any"], ["warm", "luxury", "quiet"],
+  "Costume if it is a stock 'tribal' pattern. Use one real swatch, keep the repeat small and the contrast low behind text.",
+  "A stripe or border reads the same in both directions; put the heavier edge on the reading-start side.",
+  "the woven or printed cloth of a dress")
 
 # ---------------------------------------------------------------- identity (logos and brand systems)
 d("identity", "custom-letter-wordmark", "Wordmark with one custom letter", "type-led",
@@ -363,10 +407,61 @@ d("graphic", "poster-as-object", "Poster as object", "object-led",
   [], ["events", "sale", "restaurant", "pharmacy", "shop", "any"], ["playful", "warm"],
   "Borrow the structure and type, not fake paper textures.")
 
+# Graphic directions built on a visual source from Kurdistan and its trades (see the print ones).
+d("graphic", "sign-painter-poster", "Sign painter's poster", "signboard",
+  "A poster lettered like a bazaar shop sign: brush-painted name, a thin outline and a drop shadow, two or three flat paint colours, a painted frame line.",
+  "The sign above the client's shop or on their street, traced for its letter shapes.",
+  "The painted name fills the width in the top half; the details in a plain hand below; the frame line inside the trim.",
+  [], ["events", "sale", "restaurant", "cafe", "shop", "street-food", "any"], ["bold", "playful", "warm"],
+  "Pastiche if it is a 'hand-painted' font on a rough texture: redraw the letters. No folkloric clip art, no generic 'oriental' ornament.",
+  "A Kurdish name leads in its own brush-style face on the right; never a Latin brush style stretched over Kurdish.",
+  "hand-painted lettering of bazaar shop signs")
+d("graphic", "carpet-band-poster", "Carpet border as the layout", "band",
+  "The poster is a carpet: a plain field for the message and a border of bands that carry the date, the place and the action.",
+  "A carpet or kilim the client owns or names; the band proportions are taken from it.",
+  "Field about 70% of the area; border bands as the information rows; guard stripes as rules.",
+  [], ["events", "culture", "hotel", "restaurant", "launch", "any"], ["warm", "formal", "luxury", "quiet"],
+  "Costume if the border is a generic 'oriental' pattern. One real source, few bands, no text on the busy bands.",
+  "The border is symmetric; mirror only the text inside the field.",
+  "the border of a carpet or kilim")
+d("graphic", "tea-glass-poster", "Tea glass and saucer pattern", "tea-pattern",
+  "The istikan (the small waisted tea glass) and saucer as flat shapes, repeated as a pattern field or set once, large, as the image.",
+  "The client's own glass, saucer and tray, traced; the steam or the amber of the tea as the one accent.",
+  "A pattern field with a calm panel for the headline, or one giant glass off-centre.",
+  [], ["cafe", "restaurant", "bakery", "sweets", "events", "social", "any"], ["warm", "playful", "quiet"],
+  "A generic cup icon is clip art. Draw the waist and the saucer's real proportions; two colours at most.",
+  "The pattern is symmetric; the text block follows the script's direction.",
+  "the istikan tea glass and its saucer")
+d("graphic", "cinema-bill", "Old cinema and wrestling bill", "marquee",
+  "A bill in the look of old cinema and wrestling posters: a huge slanted title, a starburst for the price or date, two or three spot colours, the details in a cast-list of small capitals.",
+  "A real bill or ticket the client or their family kept, used for the layout and the lettering, not the stars.",
+  "Title cut on a diagonal across the sheet, burst in a corner, a boxed cast list of details at the foot.",
+  [], ["events", "music", "sale", "launch", "youth", "any"], ["bold", "playful"],
+  "Pastiche if it is a 'vintage' filter over a modern layout. Use two or three flat inks and a printer's slight misregistration, never a worn-paper texture.",
+  "The slant runs the way the script reads: up to the left for Kurdish and Arabic; check the cast list reads right to left.",
+  "old cinema and wrestling posters")
+d("graphic", "dress-cloth-field", "Dress cloth field", "textile",
+  "The woven or printed cloth of a dress as the ground or as one broad band, with plain type on a calm area.",
+  "A swatch of a real dress cloth, photographed flat and redrawn in two or three colours.",
+  "Cloth as the whole ground or the edge band; headline and action on a plain panel.",
+  [], ["events", "fashion", "boutique", "hotel", "culture", "social", "any"], ["warm", "luxury", "playful"],
+  "Costume if it is a stock 'tribal' pattern. One real swatch; keep contrast low behind the text.",
+  "A stripe or border reads the same both ways; put the heavier edge on the reading-start side.",
+  "the woven or printed cloth of a dress")
+d("graphic", "ledger-receipt-poster", "Shop ledger and receipt", "ledger",
+  "The poster is a shop's paper made large: ruled columns, a stamp, numbered lines, an amount boxed, a duplicate-pad corner.",
+  "The client's real receipt pad, ledger page or rubber stamp, for the layout and type.",
+  "Ruled grid with the offer as lines and the total boxed; one angled stamp as the only decoration.",
+  [], ["sale", "shop", "restaurant", "pharmacy", "events", "any"], ["warm", "technical", "playful"],
+  "Pastiche if it uses fake stains or aged paper. Borrow the structure and type; put the real details inside.",
+  "Columns run right to left in Kurdish and Arabic; the amount sits at the left end of its row.",
+  "the stamp and ledger look of a shop receipt")
+
 KINDS = ["print", "identity", "packaging", "illustration", "graphic"]
 TONES = ["quiet", "bold", "warm", "technical", "playful", "formal", "luxury"]
 HAVE = ["photos", "many-photos", "product-photo", "strong-name", "items", "brand-art", "both-languages",
         "real-data", "archive", "variants", "illustrator"]
+LOCAL_KINDS = ("print", "graphic")   # kinds whose deal always keeps a card with a local source
 HIST = os.path.join(os.path.expanduser("~"), ".mshmsh-visual-design", "history.json")
 OLD_HIST = os.path.join(os.path.expanduser("~"), ".designa-xoshaka", "history.json")  # before the rename
 
@@ -389,6 +484,8 @@ def card(letter, x, show_rtl=True):
              f"   Watch:   {x['watch']}"]
     if show_rtl and x.get("rtl"):
         lines.append(f"   RTL:     {x['rtl']}")
+    if x.get("local"):
+        lines.append(f"   Local source: {x['local']}")
     return "\n".join(lines)
 
 
@@ -441,6 +538,14 @@ def deal(kind, n=5, sector=None, have=None, tone=None, exclude=(), recent=(), se
         if x["family"] not in families:
             dealt.append(x)
             families.add(x["family"])
+
+    # A print or graphic deal always keeps one card built on a local visual source, or every poster
+    # option looks like a layout template. Swap out the lowest-ranked card; local families are unique.
+    if kind in LOCAL_KINDS and n >= 3 and dealt and not any(x["local"] for x in dealt):
+        pick = next((x for x in pool if x["local"]), None)
+        if pick is not None:
+            dealt = [x for x in dealt[:n - 1] if x["family"] != pick["family"]] + [pick]
+            notes.append("kept one card with a local visual source")
 
     if s is not None:
         note = f"sector '{s}': {sum(s in x['fits'] for x in pool)} direct matches"

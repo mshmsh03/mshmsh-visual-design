@@ -101,6 +101,7 @@ Choose the route with the person; it's part of the option's cost.
 
 - Icons follow `craft.md` section 6: one set, one stroke weight, one size per role. Custom icons sit on a 24 px grid with about 2 px padding, one or two paths each, `currentColor` fills.
 - Spot illustrations (empty states, onboarding, packs' side panels) use the style sheet at the "spot" detail level: three to five shapes, no tiny details, readable at 120 to 200 px.
+- **A 24 px icon set scaled up keeps its stroke as a share of the icon, not as a pixel count.** 2 px on 24 px is 8.3%: at 96 px that is 8 px, not 2, or the set looks thin next to its small sizes (and a 2 px stroke carried to a poster icon looks fat). Say the stroke, as a share and in pixels per size, in the hand-off. Lucide's grid is a good model: a 24 x 24 canvas, at least 1 px padding, 2 px strokes only, round joins and caps (its guide: https://lucide.dev/guide/design/icon-design-guide, read directly; it also calls mixed stroke widths a "don't").
 - Mirror directional icons and spot scenes in right-to-left layouts.
 
 ## 9. Generated images
