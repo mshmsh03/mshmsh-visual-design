@@ -109,7 +109,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 
 **Colour:**
 - One or two core brand colours, a neutral pair (dark and light, tinted from the brand), and at most one or two accents. Grow them from the inventory (`directions.md` section 7), never the category default.
-- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
+- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Pantone is licensed: no free tool can confirm a match, and a screen shows it only roughly. So write every Pantone value as **"the nearest match; confirm on the printer's swatch book"**, never as exact, and say so in the hand-off. Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
 - Compute the contrast of every text and background pair with `scripts/contrast.py` and list the allowed pairs.
 - A one-colour rule: which colour the mark takes when only one ink is available.
 
@@ -137,7 +137,7 @@ Written for the cashier who makes the Instagram post and the print shop that mak
 2. **Clear space,** given as a multiple of a part of the mark (for example the height of the letter ک or of the symbol), drawn on the logo.
 3. **Minimum sizes** in px for screens and mm for print, per variant.
 4. Colour variants and when each is used (full colour, one colour black, one colour white, on brand colour).
-5. **Colour values:** HEX, RGB, CMYK and Pantone where needed, with the allowed text pairs.
+5. **Colour values:** HEX, RGB, CMYK and Pantone where needed (Pantone as the nearest match, to confirm on the printer's swatch book), with the allowed text pairs.
 6. Typography per script, with sizes, weights and the Kurdish factor.
 7. **Misuse:** stretching, recolouring outside the set, outlines or shadows, rotating, placing on busy photos without a panel, retyping the name in another font, rearranging the lockup.
 8. Supporting elements, and 3 to 6 real applications.
@@ -176,6 +176,9 @@ Size it to the client, and give each person only the files they use. A bakery's 
 ## 10. Originality and trademarks
 
 - Before presenting, search the competitor wall, Instagram in the client's city, and the free WIPO Global Brand Database (branddb.wipo.int) by name and by image for close matches. Say plainly that this is a sanity check, not legal clearance.
+- **Say what the search covered, in the hand-off.** Write it like this: "I searched WIPO's Global Brand Database and the web, not the Iraqi or the Kurdistan Region trademark registers, which are separate. A lawyer's search of both is the real check." Never write "I searched, it is clear."
+  - Why: Iraq and the Kurdistan Region are two separate trademark jurisdictions. Tamimi (October 2018) says a prior-filing search is compulsory in Kurdistan (https://www.tamimi.com/law-update/october-2018/articles/guideline-for-trademark-registration-in-kurdistan/); Inventa says a Baghdad registration is not automatically valid in the Region (https://inventa.com/en/ng/news/article/30/iraq-kurdistan-is-now-a-completely-independent-ip-jurisdiction); a JETRO newsletter of March 2026 says online search is limited and clearance usually needs local help.
+  - How sure: all of these are law-firm and trade-body pages (**secondary**), their dates are unclear, and they disagree on whether a Baghdad registration can be extended to the Region. I could not confirm that WIPO's database holds either register. So ask a local lawyer to search both, and do not promise the client anything.
 - Never trace, adapt or "remix" an existing mark, and never imitate a known brand's style closely enough to be confused with it.
 - Generic symbols (a coffee bean, a house roof, a tooth, a swoosh) make weak, hard-to-protect marks. Prefer something only this client has.
 - Registration (in Iraq or the Kurdistan Region, or abroad) is the client's lawyer's job; offer the files they need.
@@ -185,10 +188,10 @@ Size it to the client, and give each person only the files they use. A bakery's 
 - [ ] Architecture chosen for the smallest place it must live; primary, compact and smallest marks exist and share shapes.
 - [ ] Works in one colour, reversed, at 16px, at 25 mm, blurred, and on the competitor wall.
 - [ ] Kurdish/Arabic lockup matched in weight and optical size, joins checked by eye in the real font, spelling confirmed by the client.
-- [ ] Every colour has HEX, RGB, CMYK (and Pantone where printed with spot inks); allowed text pairs computed.
+- [ ] Every colour has HEX, RGB, CMYK (and Pantone, called the nearest match, where printed with spot inks); allowed text pairs computed.
 - [ ] Fonts licensed for the use; only OFL files delivered.
 - [ ] Guidelines cover clear space, minimum sizes, colour values, misuse and applications.
 - [ ] Package fits the client's size (`handoff.py check` passes, or `--allow-over` with the reason in DESIGN.md), each person has their own folder, files open, names consistent, vector sources included, and the review (step 7) is written in DESIGN.md.
-- [ ] Sanity search done and stated as not legal advice.
+- [ ] Sanity search done and stated as not legal advice, and the hand-off says it covered WIPO and the web, not the Iraqi or the Kurdistan Region registers (a lawyer's search of both is the real check).
 
 Sources this file learned from: the logo-design and brand-identity skills in rampstackco/claude-skills (MIT) for the architecture, application-context and hand-off ideas, restated here; see THIRD-PARTY-NOTICES.md.
