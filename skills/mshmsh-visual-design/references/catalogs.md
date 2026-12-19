@@ -99,7 +99,7 @@ All are OFL. Google's `arabic` subset tag does **not** mean a font can write Kur
 | Reem Kufi | 400-700 | wght | geometric Kufi headings (lacks some Arabic punctuation) |
 | Amiri | 400/700 | no | classical Naskh, formal, menus |
 | Scheherazade New, Lateef, Harmattan | various | no | reading text (SIL) |
-| Parastoo | 400-700 | wght | serif partner for Vazirmatn |
+| Parastoo | 400-700 | wght | serif partner for Vazirmatn; its ھ (U+06BE), which some Kurdish text uses for h, has no end-of-word form, so at the end of a word it shows standalone (`glyph_check.py --joins`, 2026-12-19) |
 | Playpen Sans Arabic | 100-800 | wght | playful, handwritten |
 | Aref Ruqaa | 400/700 | no | calligraphic headings (lacks some Arabic punctuation) |
 | Jomhuria, Katibeh | 400 | no | display only |

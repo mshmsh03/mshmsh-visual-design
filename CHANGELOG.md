@@ -2,7 +2,7 @@
 
 ## 3.4.0 (2026-12-19)
 
-A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (81 in all).
+A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (116 in all).
 
 Print files, told honestly:
 - `cmyk.py pdf --bleed MM` writes TrimBox and BleedBox on every page (the trim is the page less the bleed on each side) and replaces any old ones.
@@ -22,6 +22,24 @@ Kurdish and Arabic text:
 
 Text the client never wrote:
 - `tells.mjs --brief <file>` lists every line of visible text with a word the client's brief doesn't have. `review.md` section 5: every line of text on a piece is in the brief or on a "Text to check" list the client sees.
+
+Fonts that really join:
+- `glyph_check.py --joins` shapes every Arabic-script letter that joins, alone and with a zero width joiner on each side (HarfBuzz), and names a letter whose joined forms are its standalone glyph: inside a word it would show cut off from its neighbours. Joining types come from Unicode's ArabicShaping.txt: a right-joining letter (ڕ, و) needs a last form, a dual-joining one a first and a last. Exit 1 on a finding, 2 without `uharfbuzz`.
+- Run on the 9 fonts `rtl-kurdish-arabic.md` picks and 19 more from `catalogs.md` section 4: all join every Sorani letter except Parastoo, whose ھ (U+06BE) has no end-of-word form; its row now says so. No false alarms on Noto Naskh Arabic, Vazirmatn, Noto Kufi Arabic and IBM Plex Sans Arabic. `rtl-kurdish-arabic.md` section 2 says to run it before a font goes into a Kurdish piece.
+
+Logos:
+- New `scripts/logo_gaps.py`: gaps between inked shapes narrower than `--min-gap` (0.3 mm by default, marked as a rule of thumb: the research found no standard for it) at the logo's real width, with their place in mm. Exit 1 if any, 2 without Pillow.
+- `logo-sheet.html` has a "Sticker cut" cell: the thick outline a kiss-cut sticker is cut round, and the note on a backing shape for a mark that falls apart. `identity.md` section 5 adds both to the logo tests.
+
+Directions from local sources:
+- `deal.py` has eleven new graphic and print directions built on visual sources from Kurdistan and its trades: bazaar sign lettering, a carpet or kilim border, the istikan tea glass and saucer, a shop receipt and ledger, dress cloth, old cinema and wrestling bills. Each says in its watch line what turns it into pastiche.
+- Every graphic or print deal of three or more keeps one of them, in a family of its own, and its card prints a "Local source:" line. Identity, packaging and illustration deals are unchanged.
+
+Guide gaps:
+- `illustration.md`: a scaled-up icon set keeps its stroke as a share of the icon (2 px on 24 px is 8.3%, so 8 px at 96 px), and the hand-off says the stroke.
+- `choices.md`: "I don't like the green" is read as a goal the green fails (stand out, print, read) and answered with options that differ on that problem; feedback asked as "I like, I wish, what if".
+- `graphic.md`: a bilingual menu sets Kurdish at 1.55 to 1.85 and Latin at 1.2 to 1.45, so it uses a whole-multiple leading or one grid per column, and lines up only the item and price rows.
+- `packaging.md`: the allergen list names its standard (the EU's 14 under 1169/2011, or the Gulf's GSO 2810:2025, whose list the research could not read) and the client confirms it with the importer or the authority; no "mm by weight" rule for the net quantity without its source and market (the usual table is the UK's).
 
 Social sizes:
 - `catalogs.md` section 6: YouTube thumbnails 3840 x 2160 (2160 x 3840 for Shorts), separate Stories (14% top and bottom) and Reels (14% top, 35% bottom, 6% sides) zones, LinkedIn and X sizes, the Instagram 3:4 grid marked press-reported only, WhatsApp Status a convention with no official source. Every row has its source. `graphic.md` section 4 now agrees with it and points there.
