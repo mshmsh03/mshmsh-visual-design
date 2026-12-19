@@ -1,5 +1,53 @@
 # Changelog
 
+## 3.4.0 (2026-12-19)
+
+A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (145 in all; 19 of them in `scan_check.py`).
+
+Codes read back:
+- New `scan_check.py`: reads every QR code and barcode in an exported file with zxing-cpp and prints what each says, so a placeholder or an old link is caught before print. It gives the printed size from the file's resolution, grades the contrast as ISO/IEC 15415 and 15416 grade symbol contrast (barcodes in red light, as shop scanners read them, so red bars fail however dark they look; QR codes in white light), checks the quiet zone (4 modules round a QR code, 11 and 7 beside an EAN-13, and not cut by the edge of the piece) and whether a phone reads it from 10 times its width (shrunk to the 285 pixels a phone sees then, and softened). A QR code under 20 mm gets a warning; an EAN-13 outside 80 to 200% fails. `--expect` names the link each code must carry. `graphic.md`, `print.md` and `packaging.md` run it on the exported file before the printed proof.
+
+Print files, told honestly:
+- `cmyk.py pdf --bleed MM` writes TrimBox and BleedBox on every page (the trim is the page less the bleed on each side) and replaces any old ones.
+- New `handoff.py pdf file.pdf`: one plain line on what the file is (RGB or CMYK, PDF/X or not), its page size, TrimBox, BleedBox and output intent, and the four questions for the print shop. It reads Chrome's compressed object streams. `print.md` says plainly that a Chrome PDF is RGB, has no output intent and is not PDF/X.
+- `cmyk.py colours` and `swatches` take `--paper coated|uncoated` (uncoated: dot gain 22%, total ink 300%, black at most 96%); the report names the paper and says uncoated prints duller. `colours "cmyk:C,M,Y,K"` warns when a recipe's total ink is over 300%. `print.md` adds the foil, spot UV and emboss minimums (marked secondary) and the FOGRA names.
+- New `handoff.py ppi`: a picture's pixels against its printed size and viewing distance, with a verdict. `print.md` and `craft.md` replace "300 dpi for everything" with 300 in the hand, about 150 at a metre, 100 to 150 at 1.5 to 3 m and 50 to 100 from 6 m.
+
+Barcodes:
+- `ean13.py` draws bars of 22.86 mm at 100% (they were 22.85, which GS1 fails). `--bar-height` and `--label` refuse bars shorter than GS1's minimum (18.29 mm at 80%) and a label too small, and say what is needed. Red, orange and yellow bars are refused (they were only warned about); `--ground none|#hex` puts the bars straight on the pack colour. `packaging.md` section 7 gives the numbers.
+
+Honest hand-off lines:
+- `identity.md`: the free trademark search covered WIPO and the web, not the Iraqi or Kurdistan Region registers, which are separate, so a lawyer's search of both is the real check; Pantone values are "the nearest match; confirm on the printer's swatch book".
+
+Kurdish and Arabic text:
+- New `scripts/rtl_text.py`: reports, with the line and the snippet, Persian digits (U+06F0 to U+06F9) in a Kurdish or Arabic piece (Sorani uses U+0660 to U+0669), two digit systems in one piece, ASCII `? , ;` touching Arabic-script words, tatweel, and Arabic yeh and kaf in Kurdish words (from r12a's confusables table). `--digits` takes the client's choice.
+- `rtl-kurdish-arabic.md`: which digits and punctuation, asked once per client and written down; a justification policy (start-aligned by default; justify only with real kashida, at most one per word; never tatweel or wide gaps).
+
+Text the client never wrote:
+- `tells.mjs --brief <file>` lists every line of visible text with a word the client's brief doesn't have. `review.md` section 5: every line of text on a piece is in the brief or on a "Text to check" list the client sees.
+
+Fonts that really join:
+- `glyph_check.py --joins` shapes every Arabic-script letter that joins, alone and with a zero width joiner on each side (HarfBuzz), and names a letter whose joined forms are its standalone glyph: inside a word it would show cut off from its neighbours. Joining types come from Unicode's ArabicShaping.txt: a right-joining letter (ڕ, و) needs a last form, a dual-joining one a first and a last. Exit 1 on a finding, 2 without `uharfbuzz`.
+- Run on the 9 fonts `rtl-kurdish-arabic.md` picks and 19 more from `catalogs.md` section 4: all join every Sorani letter except Parastoo, whose ھ (U+06BE) has no end-of-word form; its row now says so. No false alarms on Noto Naskh Arabic, Vazirmatn, Noto Kufi Arabic and IBM Plex Sans Arabic. `rtl-kurdish-arabic.md` section 2 says to run it before a font goes into a Kurdish piece.
+- `glyph_check.py --pair <latin> <kurdish>` measures the Latin x-height and capitals against the Kurdish letter bodies (و ه م ص) and tall letters (ا ل ک), and gives a starting size and three sizes to render side by side. Measured on five Kurdish faces against six Latin ones, the Kurdish face decides: about 1.0x for Noto Kufi Arabic up to 1.21 to 1.29x for Noto Naskh Arabic, where the skill had said 1.09 to 1.15x for every pair. `rtl-kurdish-arabic.md`, `craft.md`, `identity.md` and `graphic.md` now give the spread and point to `--pair`.
+
+Logos:
+- New `scripts/logo_gaps.py`: gaps between inked shapes narrower than `--min-gap` (0.3 mm by default, marked as a rule of thumb: the research found no standard for it) at the logo's real width, with their place in mm. Exit 1 if any, 2 without Pillow.
+- `logo-sheet.html` has a "Sticker cut" cell: the thick outline a kiss-cut sticker is cut round, and the note on a backing shape for a mark that falls apart. `identity.md` section 5 adds both to the logo tests.
+
+Directions from local sources:
+- `deal.py` has eleven new graphic and print directions built on visual sources from Kurdistan and its trades: bazaar sign lettering, a carpet or kilim border, the istikan tea glass and saucer, a shop receipt and ledger, dress cloth, old cinema and wrestling bills. Each says in its watch line what turns it into pastiche.
+- Every graphic or print deal of three or more keeps one of them, in a family of its own, and its card prints a "Local source:" line. Identity, packaging and illustration deals are unchanged.
+
+Guide gaps:
+- `illustration.md`: a scaled-up icon set keeps its stroke as a share of the icon (2 px on 24 px is 8.3%, so 8 px at 96 px), and the hand-off says the stroke.
+- `choices.md`: "I don't like the green" is read as a goal the green fails (stand out, print, read) and answered with options that differ on that problem; feedback asked as "I like, I wish, what if".
+- `graphic.md`: a bilingual menu sets Kurdish at 1.55 to 1.85 and Latin at 1.2 to 1.45, so it uses a whole-multiple leading or one grid per column, and lines up only the item and price rows.
+- `packaging.md`: the allergen list names its standard (the EU's 14 under 1169/2011, or the Gulf's GSO 2810:2025, whose list the research could not read) and the client confirms it with the importer or the authority; no "mm by weight" rule for the net quantity without its source and market (the usual table is the UK's).
+
+Social sizes:
+- `catalogs.md` section 6: YouTube thumbnails 3840 x 2160 (2160 x 3840 for Shorts), separate Stories (14% top and bottom) and Reels (14% top, 35% bottom, 6% sides) zones, LinkedIn and X sizes, the Instagram 3:4 grid marked press-reported only, WhatsApp Status a convention with no official source. Every row has its source. `graphic.md` section 4 now agrees with it and points there.
+
 ## 3.3.1 (2026-12-19)
 
 - `shoot.mjs` and `tells.mjs` wait up to 60 s for the browser to start, where they waited 15. On GitHub's machine a cold start once took longer, and the check on main failed with "Chrome did not start". A browser that closes with an error before it is ready (a wrong `CHROME_PATH`, a missing library) is now reported at once, with its exit code, so the longer wait never slows down a real failure. A launcher that hands over to the browser and closes with exit code 0 is still waited for.

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """cmyk.py - print colour: what a screen colour will look like on a press, and RGB PDFs made CMYK.
 
-  python cmyk.py colours "#D9A02E" "#1F2A5A" [--json]       CMYK numbers, what they print as, the shift
-  python cmyk.py pdf in.pdf out.pdf [--map "#E5471B=0,80,95,0" ...]   RGB colours in a PDF -> CMYK
+  python cmyk.py colours "#D9A02E" "#1F2A5A" [--paper coated|uncoated] [--json]   CMYK numbers, what they print as, the shift
+  python cmyk.py colours "cmyk:60,40,40,100" ...                a CMYK recipe: what it prints as, and its total ink
+  python cmyk.py pdf in.pdf out.pdf [--map "#E5471B=0,80,95,0" ...] [--bleed 3]   RGB colours in a PDF -> CMYK;
+                                                            --bleed MM also writes TrimBox and BleedBox on every page
   python cmyk.py check a.pdf [b.pdf ...] [--cmyk] [--json]  what colours, images, fonts and boxes a PDF has
   python cmyk.py swatches "#D9A02E" ... [--out proof.svg]   screen colour next to printed estimate
 
@@ -24,6 +26,12 @@ THE MODEL (small on purpose; the numbers are an ESTIMATE, the printer's proof de
   Colour maths: sRGB -> XYZ (D65) -> Bradford -> D50, then relative to the paper white (so white is
   the paper), CIELAB. The shift shown is CIEDE2000 between the screen colour and the printed estimate.
   Press data source (public): https://registry.color.org/printing-conditions/pc1
+
+PAPER: coated is the default. `--paper uncoated` keeps the same inks and changes only what the research gives for
+  PSO Uncoated v3 (FOGRA52, ICC printing condition 5): tone value increase 22% (coated: 16%), total ink 300%, black at
+  most 96%. Source: https://registry.color.org/profile-registry/PSOuncoated_v3_FOGRA52. The model cannot show the
+  paper's own duller solid colours (no numbers for them), so the report says uncoated prints duller and darker and to
+  expect a little more shift than it shows. The 300% total-ink limit is also used for coated paper.
 
 WHAT IT IS NOT: a printer's profile. It does not use ICC profiles, soft-proof images, match spot colours
 or Pantone, convert photos (raster images), or do trapping and overprint. Python 3.8+, standard library only.
@@ -134,10 +142,36 @@ _P = [(1.0, 1.0, 1.0), _solid((56, -35, -53)), _solid((48, 75, -5)), _solid((89,
       _solid((48, 69, 46)), _solid((49, -66, 24)), _solid((25, 21, -47)), _solid((23, 0, -1))]
 _K = _solid((16, 0, 0))
 GAIN = (0.065, 0.065, 0.03)    # dot-gain curve strength for C, M, Y: 50% tint ~ 16% gain with n = 2 (K needs none)
+KMAX = 1.0                     # the most black ink the paper takes
+TAC = 300                      # the most total ink (percent) the paper takes
+# Per paper: the gain curve (fitted so a 50% tint gains 16% coated, 22% uncoated, by Murray-Davies on the dominant
+# channel), the black limit and the total ink limit. The uncoated figures are PSO Uncoated v3 (see PAPER above).
+PAPERS = {"coated": {"gain": (0.065, 0.065, 0.03), "kmax": 1.0, "tac": 300},
+          "uncoated": {"gain": (0.13, 0.13, 0.095), "kmax": 0.96, "tac": 300}}
+_paper = "coated"
+
+
+def use_paper(name):
+    """Switch the model to a paper; the colour cache is per paper."""
+    global GAIN, KMAX, TAC, _paper
+    p = PAPERS[name]
+    GAIN, KMAX, TAC, _paper = p["gain"], p["kmax"], p["tac"], name
+
+
+def tone_gain_at_50(name):
+    """How much a 50% cyan tint grows on this paper, in percent (Murray-Davies on the red-absorbing channel)."""
+    old = _paper
+    use_paper(name)
+    try:
+        solid, tint = press_rel(1.0, 0, 0, 0)[0], press_rel(0.5, 0, 0, 0)[0]
+        return round(((1.0 - tint) / (1.0 - solid) - 0.5) * 100, 1)
+    finally:
+        use_paper(old)
 
 
 def press_rel(c, m, y, k):
     """CMYK 0..1 -> paper-relative XYZ the press shows."""
+    k = min(k, KMAX)
     c += 4 * GAIN[0] * c * (1 - c)
     m += 4 * GAIN[1] * m * (1 - m)
     y += 4 * GAIN[2] * y * (1 - y)
@@ -160,8 +194,21 @@ def press_lab(cmyk):
 # Inverse: RGB -> CMYK
 # ------------------------------------------------------------------------------------------------
 INK_COST = 1.0                 # one Lab unit per 100% of ink: keeps the mix lean and neutrals K-heavy
-MAX_INK = 3.0
+MAX_INK = 3.0                  # kept equal to TAC / 100
 KP_WEIGHT = 30.0
+
+
+def ink_wanted(rgb):
+    """Total ink (percent) this screen colour would use if the paper had no limit: more than the paper's limit
+    means the printed colour will be lighter or duller than the screen."""
+    global MAX_INK
+    old, MAX_INK = MAX_INK, 4.0
+    try:
+        kp = max(0.0, 1 - 1.1 * max(rgb) / 255.0)
+        x = _search((rel_to_lab(rgb_to_rel(rgb)), kp), _textbook(rgb))
+    finally:
+        MAX_INK = old
+    return int(round(sum(x) * 100))
 
 
 def _cost(x, target):
@@ -228,8 +275,8 @@ _cache = {}
 def rgb_to_cmyk(rgb):
     """sRGB (r, g, b) 0..255 -> whole-percent [C, M, Y, K] for a coated-paper press."""
     rgb = tuple(rgb)
-    if rgb in _cache:
-        return list(_cache[rgb])
+    if (_paper, rgb) in _cache:
+        return list(_cache[(_paper, rgb)])
     if rgb == (255, 255, 255):
         out = [0, 0, 0, 0]
     elif rgb == (0, 0, 0):
@@ -240,10 +287,10 @@ def rgb_to_cmyk(rgb):
         kp = max(0.0, 1 - 1.1 * max(rgb) / 255.0)
         x = _search((rel_to_lab(rgb_to_rel(rgb)), kp), _textbook(rgb))
         out = [int(round(v * 100)) for v in x]
-        while sum(out) > 300:                       # rounding can tip it over by a point
+        while sum(out) > TAC:                       # rounding can tip it over by a point
             i = max(range(3), key=lambda j: out[j])
             out[i] -= 1
-    _cache[rgb] = tuple(out)
+    _cache[(_paper, rgb)] = tuple(out)
     return out
 
 
@@ -281,42 +328,92 @@ def parse_hex(text):
     return tuple(int(t[i:i + 2], 16) for i in (0, 2, 4))
 
 
+CMYK_IN = re.compile(r"cmyk:\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*", re.I)
+PAPER_LINE = {
+    "coated": "Paper: coated paper (premium coated, the usual press model). For uncoated stock add --paper uncoated.",
+    "uncoated": ("Paper: uncoated. Uncoated prints duller and darker than coated. The model counts what PSO Uncoated v3 gives "
+                 "(dot gain 22%, total ink at most 300%, black at most 96%) but not the paper's own duller solid colours, so "
+                 "expect a little more shift than these numbers show."),
+}
+
+
+def ink_note(total, wanted=None):
+    """Plain words when the colour needs more ink than the paper takes, or None."""
+    if total > TAC:
+        return "total ink %d%% is more than the %d%% this paper takes: ink piles up, dries badly and can offset. Keep it at %d%% or less." % (total, TAC, TAC)
+    if wanted and wanted > TAC:
+        return ("to match the screen this colour would need about %d%% ink, and the paper takes %d%%: it will print lighter or duller "
+                "than the screen" % (wanted, TAC))
+    return None
+
+
 def describe(text):
+    m = CMYK_IN.fullmatch(text.strip())
+    if m:
+        vals = [float(v) for v in m.groups()]
+        if any(v > 100 for v in vals):
+            raise ValueError("%s: the four numbers are percents, 0 to 100." % text)
+        pr = rel_to_rgb(press_rel(*[v / 100.0 for v in vals]))
+        total = int(round(sum(vals)))
+        note = ink_note(total)
+        if vals[3] > KMAX * 100 + 1e-9:
+            extra = "black above %d%% is not taken on this paper: it prints as %d%%" % (KMAX * 100, KMAX * 100)
+            note = extra if not note else note.rstrip(".") + ". Also, " + extra
+        return {"input": "cmyk:" + ",".join("%g" % v for v in vals), "cmyk": [int(v) if v == int(v) else v for v in vals],
+                "prints_as": hexs(pr), "shift": None, "shift_word": None, "total_ink": total, "use_on_screen": None, "ink_note": note}
+    if text.strip().lower().startswith("cmyk"):
+        raise ValueError("%s is not a CMYK recipe. Write it like cmyk:C,M,Y,K with four percents, for example cmyk:60,40,40,100." % text)
     rgb = parse_hex(text)
     cmyk = rgb_to_cmyk(rgb)
     pr = prints_as(cmyk)
     de = shift_of(rgb, cmyk)
     word = shift_word(de)
+    black = rgb == (0, 0, 0)
     return {"input": hexs(rgb), "cmyk": cmyk, "prints_as": hexs(pr), "shift": round(de, 1), "shift_word": word,
-            "total_ink": sum(cmyk), "use_on_screen": hexs(pr) if word == "big" else None}
+            "total_ink": sum(cmyk), "use_on_screen": hexs(pr) if word == "big" else None,
+            "ink_note": None if black or rgb[0] == rgb[1] == rgb[2] else ink_note(sum(cmyk), ink_wanted(rgb))}
+
+
+def last_line():
+    return LAST_LINE if _paper == "coated" else LAST_LINE.replace("a typical coated-paper press", "uncoated paper")
 
 
 def cmd_colours(a):
+    use_paper(a.paper)
     try:
         items = [describe(h) for h in a.colours]
     except ValueError as e:
         print(str(e), file=sys.stderr)
         return 2
     if a.json:
-        print(json.dumps({"colours": items, "note": LAST_LINE}, indent=1))
+        print(json.dumps({"paper": a.paper, "paper_note": PAPER_LINE[a.paper], "colours": items, "note": last_line()}, indent=1))
         return 0
+    print(PAPER_LINE[a.paper])
     for x in items:
         c = x["cmyk"]
-        print("%s  ->  CMYK %d %d %d %d    total ink %d%%%s" % (x["input"], c[0], c[1], c[2], c[3], x["total_ink"],
-                                                              "" if x["total_ink"] <= 300 else "  (too much: keep it at 300 or less)"))
-        print("    prints as %s    shift: %s (dE %.1f): %s" % (x["prints_as"], x["shift_word"], x["shift"], SHIFT_TEXT[x["shift_word"]]))
+        print("%s  ->  CMYK %s %s %s %s    total ink %d%%%s" % (x["input"], c[0], c[1], c[2], c[3], x["total_ink"],
+                                                              "" if x["total_ink"] <= TAC else "  (too much: keep it at %d or less)" % TAC))
+        if x["shift"] is None:
+            print("    prints as %s" % x["prints_as"])
+        else:
+            print("    prints as %s    shift: %s (dE %.1f): %s" % (x["prints_as"], x["shift_word"], x["shift"], SHIFT_TEXT[x["shift_word"]]))
+        if x.get("ink_note"):
+            print("    Warning: " + x["ink_note"])
         if x["use_on_screen"]:
             print("    use %s on screen too, so the client approves what will print" % x["use_on_screen"])
-        if c == [0, 0, 0, 100]:
+        if c == [0, 0, 0, 100] and x["shift"] is not None:
             print("    black text and thin lines are K only: never build them from four inks")
             print("    " + BIG_DARK)
+            if KMAX < 1:
+                print("    on this paper black ink tops out at %d%%: a solid black area prints as %d%% K, not full black" % (KMAX * 100, KMAX * 100))
         if c == [0, 0, 0, 0]:
             print("    white is no ink: the paper")
-    print(LAST_LINE)
+    print(last_line())
     return 0
 
 
 def cmd_swatches(a):
+    use_paper(a.paper)
     try:
         items = [describe(h) for h in a.colours]
     except ValueError as e:
@@ -337,12 +434,13 @@ def cmd_swatches(a):
                   '<text x="%d" y="208" font-size="12" fill="#111111">shift: %s (dE %.1f)</text>' % (ox + 10, x["shift_word"], x["shift"])]
         if x["use_on_screen"]:
             parts.append('<text x="%d" y="226" font-size="12" fill="#B00020">use %s on screen too</text>' % (ox + 10, x["use_on_screen"]))
-    parts += ['<text x="10" y="%d" font-size="11" fill="#444444">An estimate for a typical coated-paper press; the printer\'s proof decides.</text>' % (h + 30),
-              "</svg>"]
+    foot = ("An estimate for a typical coated-paper press; the printer\'s proof decides." if a.paper == "coated"
+            else "An estimate for uncoated paper (it prints duller than coated); the printer\'s proof decides.")
+    parts += ['<text x="10" y="%d" font-size="11" fill="#444444">%s</text>' % (h + 30, foot), "</svg>"]
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(parts) + "\n")
     print("Wrote %s (%d swatches)" % (a.out, len(items)))
-    print(LAST_LINE)
+    print(last_line())
     return 0
 
 
@@ -810,6 +908,46 @@ def parse_maps(items):
     return maps
 
 
+BOX_KEYS = re.compile(r"/(?:TrimBox|BleedBox)\s*\[[^\]]*\]\s*")
+
+
+def media_pt(doc, page):
+    """[x0, y0, x1, y1] of the page's MediaBox in points (it may come from the page tree), or None."""
+    v = doc.inherited(page, "MediaBox")
+    try:
+        x0, y0, x1, y1 = [float(doc.resolve(t)) for t in v]
+    except (TypeError, ValueError):
+        return None
+    return [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
+
+
+def box_patches(doc, bleed_mm):
+    """{object number: text editor} that sets TrimBox (the page less the bleed on each side) and BleedBox
+    (the whole page: the artwork runs to the page edge) on every page. Raises ValueError with a plain reason."""
+    b = bleed_mm * 72.0 / 25.4
+    patches, sizes = {}, []
+    owner = {id(o.value): n for n, o in doc.objs.items() if isinstance(o.value, dict)}
+    for page in doc.pages():
+        m = media_pt(doc, page)
+        num = owner.get(id(page))
+        if m is None or num is None:
+            raise ValueError("a page has no size (MediaBox) it can read")
+        if 2 * b >= min(m[2] - m[0], m[3] - m[1]):
+            raise ValueError("%g mm of bleed is more than half of a page (%.1f x %.1f mm): the trim would be empty. "
+                             "Give the bleed in millimetres, usually 3." % (bleed_mm, (m[2] - m[0]) * 25.4 / 72, (m[3] - m[1]) * 25.4 / 72))
+        trim = [m[0] + b, m[1] + b, m[2] - b, m[3] - b]
+        add = " /TrimBox [%s] /BleedBox [%s] " % (" ".join("%.3f" % v for v in trim), " ".join("%.3f" % v for v in m))
+
+        def edit(text, add=add):
+            t = BOX_KEYS.sub("", text).rstrip()
+            if not t.endswith(">>"):
+                raise ValueError("a page dictionary is not what this tool expects")
+            return t[:-2].rstrip() + add + ">>"
+        patches[num] = edit
+        sizes.append((trim[2] - trim[0], trim[3] - trim[1]))
+    return patches, sizes
+
+
 def percent_text(frac):
     v = round(frac * 100, 1)
     return str(int(v)) if v == int(v) else str(v)
@@ -821,6 +959,15 @@ def cmd_pdf(a):
     except ValueError as e:
         print(str(e), file=sys.stderr)
         return 2
+    bleed = None
+    if a.bleed is not None:
+        try:
+            bleed = float(a.bleed)
+            if not 0 < bleed < 1000:
+                raise ValueError
+        except ValueError:
+            print("--bleed is the bleed in millimetres, more than 0 (usually 3). You wrote '%s'." % a.bleed, file=sys.stderr)
+            return 2
     if not os.path.isfile(a.input):
         print("I can't find %s. Check the path." % a.input, file=sys.stderr)
         return 2
@@ -843,7 +990,15 @@ def cmd_pdf(a):
             out = scan(old, spaces, state, conv, stats)
             if out != old:
                 new_data[ob.num] = out
-        raw_out = rewrite(doc, new_data)
+        patches, trims = box_patches(doc, bleed) if bleed else ({}, [])
+        raw_out = rewrite(doc, new_data, patches)
+    except ValueError as e:
+        if bleed and ("bleed" in str(e) or "page" in str(e)):
+            print("Nothing was written: " + str(e), file=sys.stderr)
+            return 2
+        print("This PDF can't be changed safely: something in it is not what this tool expects.", file=sys.stderr)
+        print(HOW_ELSE, file=sys.stderr)
+        return 2
     except Unsupported as e:
         print("This PDF can't be changed safely: %s." % e, file=sys.stderr)
         print(HOW_ELSE, file=sys.stderr)
@@ -883,13 +1038,20 @@ def cmd_pdf(a):
     with open(a.output, "wb") as f:
         f.write(raw_out)
     print("Wrote %s" % a.output)
+    if bleed:
+        t = sorted(set("%.1f x %.1f mm" % (w * 25.4 / 72, h * 25.4 / 72) for w, h in trims))
+        print("Wrote TrimBox and BleedBox on %d page%s: the trim is %s (the page less %g mm of bleed on each side)."
+              % (len(trims), "" if len(trims) == 1 else "s", " and ".join(t), bleed))
+    print("This is still not a PDF/X file: Chrome's PDF has no output intent. `handoff.py pdf %s` says what to tell the shop."
+          % a.output)
     print("The colours were converted by a model, not by the printer's profile; a printed proof decides. "
           "Check the file with: cmyk.py check %s --cmyk" % a.output)
     return 0
 
 
-def rewrite(doc, new_data):
-    """The same file with some streams replaced: /Length fixed and the cross-reference table rebuilt."""
+def rewrite(doc, new_data, patches=None):
+    """The same file with some streams replaced (and, where `patches` has an editor for an object number,
+    that object's dictionary text edited): /Length fixed and the cross-reference table rebuilt."""
     data = doc.data
     out = bytearray(data[:doc.first_offset])
     offs = {}
@@ -898,6 +1060,8 @@ def rewrite(doc, new_data):
         offs[num] = len(out)
         raw = data[ob.vstart:ob.vend].decode("latin-1")
         fixed = GROUP_CS.sub("/CS /DeviceCMYK", raw) if "/Group" in raw else raw   # a page's blending space follows
+        if patches and num in patches:
+            fixed = patches[num](fixed)
         if num in new_data:
             body = new_data[num]
             if doc.resolve(ob.value.get("Filter")) is not None:
@@ -1022,13 +1186,15 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd")
     for name in ("colours", "colors"):
         p = sub.add_parser(name, help="CMYK numbers, what they print as, and the shift")
-        p.add_argument("colours", nargs="+", help='colours like "#D9A02E"')
+        p.add_argument("colours", nargs="+", help='colours like "#D9A02E", or a recipe like "cmyk:60,40,40,100"')
+        p.add_argument("--paper", choices=sorted(PAPERS), default="coated", help="the paper the estimate is for (default coated)")
         p.add_argument("--json", action="store_true")
         p.set_defaults(fn=cmd_colours)
     p = sub.add_parser("pdf", help="make the RGB colours of a PDF CMYK")
     p.add_argument("input")
     p.add_argument("output")
     p.add_argument("--map", action="append", help='pin a colour to the brand guide numbers: "#E5471B=0,80,95,0"')
+    p.add_argument("--bleed", metavar="MM", help="write TrimBox and BleedBox: the trim is the page less this bleed on each side")
     p.set_defaults(fn=cmd_pdf)
     p = sub.add_parser("check", help="colours, images, fonts and boxes of PDFs")
     p.add_argument("pdfs", nargs="+")
@@ -1037,6 +1203,7 @@ def main(argv=None):
     p.set_defaults(fn=cmd_check)
     p = sub.add_parser("swatches", help="an SVG strip: screen colour next to the printed estimate")
     p.add_argument("colours", nargs="+")
+    p.add_argument("--paper", choices=sorted(PAPERS), default="coated", help="the paper the estimate is for (default coated)")
     p.add_argument("--out", default="proof.svg")
     p.set_defaults(fn=cmd_swatches)
     a = ap.parse_args(argv)

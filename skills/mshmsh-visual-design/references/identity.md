@@ -63,7 +63,7 @@ Most clients here need the name in two or three scripts. Treat that as one desig
 
 - **Which script leads** is a decision (recommend from the market: Kurdish first for a local shop in the Kurdistan Region, where signs and menus are expected to lead in Kurdish; Latin first for an export or tech brand). Record it.
 - **Lockups to offer:** stacked (one script above the other), side by side (the leading script on the reading start side), or separate marks per language with a shared symbol. Side-by-side lockups get a mirrored version for right-to-left layouts.
-- **Match the voice and the mass.** Same weight class and contrast (a heavy geometric Latin wants a heavy Kufi-style Kurdish face, not a light Naskh). Size the Kurdish or Arabic about 1.09 to 1.15x for optical balance and decide by eye from renders (`rtl-kurdish-arabic.md` section 3).
+- **Match the voice and the mass.** Same weight class and contrast (a heavy geometric Latin wants a heavy Kufi-style Kurdish face, not a light Naskh). Size the Kurdish or Arabic for optical balance: `glyph_check.py --pair <latin> <kurdish>` gives the pair's starting point (about 1.0x for a Kufi to 1.3x for a Naskh) and three sizes to render, and the eye decides from the renders (`rtl-kurdish-arabic.md` section 3).
 - **Align deliberately.** Either share a baseline, or centre both scripts on one optical axis; Arabic-script bodies sit lower and taller than Latin x-heights, so a shared baseline often looks unbalanced. Offer both as options when it matters.
 - **Let the lengths differ.** Don't stretch letters, add tatweel (ـ) or letter-space either script to force equal widths. Balance the pair by mass and position instead.
 - **Start custom lettering from a real Kurdish-capable face** (`catalogs.md` section 4), keep its joining logic, and check every join, dot and the Kurdish letters ڕ ڵ ێ ۆ ە by eye at small size. A stand-in font rendering is never judged.
@@ -95,9 +95,15 @@ A candidate becomes an option only after these. Render them with `assets/logo-sh
 | On the brand colour | the right variant exists and passes contrast |
 | Blur (squint) | the silhouette is still distinctive |
 | Real print size | at 25 mm wide (a sticker, a card) the wordmark is legible |
+| Thin gaps | no gap between two shapes under about 0.3 mm at the real size (`logo_gaps.py`, below) |
+| Sticker cut | one closed outside shape, or a backing shape behind it (the sheet's "Sticker cut" cell) |
 | Embroidery and stamp | no hairlines, no tiny counters, at most 4 to 6 colours |
 | Sign at distance | readable at the distance customers see the shop from |
 | Competitor wall | it doesn't look like a neighbour at the same size |
+
+**Thin gaps.** A hairline gap between two shapes looks fine on screen and fills in when the mark is engraved, embossed or printed small. Render the SVG to a PNG with `scripts/shoot.mjs`, then run `python scripts/logo_gaps.py logo.png --width-mm 25`: it lists every gap under 0.3 mm with its place in mm and exits 1 if there is one. 0.3 mm is a rule of thumb for engraving and emboss with no standard or source address behind it: ask the maker for their own minimum and pass it as `--min-gap`. It needs Pillow (`python -m pip install pillow`).
+
+**Sticker cut.** A kiss-cut sticker is cut round the outside shape of the mark. The sheet's "Sticker cut" cell draws that thick outline. A mark that falls apart into islands (a letter and a floating dot) gets one outline per island, so it needs a backing shape (a circle or a rounded rectangle) behind it.
 
 Also run two human tests when the person can: show it for two seconds and ask what they remember (the remembered parts are doing the work), and ask someone to draw it from memory (if they can't, it's too detailed).
 
@@ -109,7 +115,7 @@ A candidate that fails three or more tests is at best a secondary mark. Say whic
 
 **Colour:**
 - One or two core brand colours, a neutral pair (dark and light, tinted from the brand), and at most one or two accents. Grow them from the inventory (`directions.md` section 7), never the category default.
-- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
+- **Every colour gets four values:** HEX and RGB for screens, CMYK for print (from `scripts/cmyk.py colours`, which also shows the shift between screen and print; if the brand guide or the printer already gives CMYK numbers, use those and pin them with `cmyk.py pdf --map`; converted values shift, so proof them), and a Pantone reference only when something will be printed with spot inks (packaging, bags, signage). Pantone is licensed: no free tool can confirm a match, and a screen shows it only roughly. So write every Pantone value as **"the nearest match; confirm on the printer's swatch book"**, never as exact, and say so in the hand-off. Canva and screens can't hold Pantone or true CMYK, so record the values in DESIGN.md and the guidelines.
 - Compute the contrast of every text and background pair with `scripts/contrast.py` and list the allowed pairs.
 - A one-colour rule: which colour the mark takes when only one ink is available.
 
@@ -137,7 +143,7 @@ Written for the cashier who makes the Instagram post and the print shop that mak
 2. **Clear space,** given as a multiple of a part of the mark (for example the height of the letter ک or of the symbol), drawn on the logo.
 3. **Minimum sizes** in px for screens and mm for print, per variant.
 4. Colour variants and when each is used (full colour, one colour black, one colour white, on brand colour).
-5. **Colour values:** HEX, RGB, CMYK and Pantone where needed, with the allowed text pairs.
+5. **Colour values:** HEX, RGB, CMYK and Pantone where needed (Pantone as the nearest match, to confirm on the printer's swatch book), with the allowed text pairs.
 6. Typography per script, with sizes, weights and the Kurdish factor.
 7. **Misuse:** stretching, recolouring outside the set, outlines or shadows, rotating, placing on busy photos without a panel, retyping the name in another font, rearranging the lockup.
 8. Supporting elements, and 3 to 6 real applications.
@@ -176,6 +182,9 @@ Size it to the client, and give each person only the files they use. A bakery's 
 ## 10. Originality and trademarks
 
 - Before presenting, search the competitor wall, Instagram in the client's city, and the free WIPO Global Brand Database (branddb.wipo.int) by name and by image for close matches. Say plainly that this is a sanity check, not legal clearance.
+- **Say what the search covered, in the hand-off.** Write it like this: "I searched WIPO's Global Brand Database and the web, not the Iraqi or the Kurdistan Region trademark registers, which are separate. A lawyer's search of both is the real check." Never write "I searched, it is clear."
+  - Why: Iraq and the Kurdistan Region are two separate trademark jurisdictions. Tamimi (October 2018) says a prior-filing search is compulsory in Kurdistan (https://www.tamimi.com/law-update/october-2018/articles/guideline-for-trademark-registration-in-kurdistan/); Inventa says a Baghdad registration is not automatically valid in the Region (https://inventa.com/en/ng/news/article/30/iraq-kurdistan-is-now-a-completely-independent-ip-jurisdiction); a JETRO newsletter of March 2026 says online search is limited and clearance usually needs local help.
+  - How sure: all of these are law-firm and trade-body pages (**secondary**), their dates are unclear, and they disagree on whether a Baghdad registration can be extended to the Region. I could not confirm that WIPO's database holds either register. So ask a local lawyer to search both, and do not promise the client anything.
 - Never trace, adapt or "remix" an existing mark, and never imitate a known brand's style closely enough to be confused with it.
 - Generic symbols (a coffee bean, a house roof, a tooth, a swoosh) make weak, hard-to-protect marks. Prefer something only this client has.
 - Registration (in Iraq or the Kurdistan Region, or abroad) is the client's lawyer's job; offer the files they need.
@@ -185,10 +194,10 @@ Size it to the client, and give each person only the files they use. A bakery's 
 - [ ] Architecture chosen for the smallest place it must live; primary, compact and smallest marks exist and share shapes.
 - [ ] Works in one colour, reversed, at 16px, at 25 mm, blurred, and on the competitor wall.
 - [ ] Kurdish/Arabic lockup matched in weight and optical size, joins checked by eye in the real font, spelling confirmed by the client.
-- [ ] Every colour has HEX, RGB, CMYK (and Pantone where printed with spot inks); allowed text pairs computed.
+- [ ] Every colour has HEX, RGB, CMYK (and Pantone, called the nearest match, where printed with spot inks); allowed text pairs computed.
 - [ ] Fonts licensed for the use; only OFL files delivered.
 - [ ] Guidelines cover clear space, minimum sizes, colour values, misuse and applications.
 - [ ] Package fits the client's size (`handoff.py check` passes, or `--allow-over` with the reason in DESIGN.md), each person has their own folder, files open, names consistent, vector sources included, and the review (step 7) is written in DESIGN.md.
-- [ ] Sanity search done and stated as not legal advice.
+- [ ] Sanity search done and stated as not legal advice, and the hand-off says it covered WIPO and the web, not the Iraqi or the Kurdistan Region registers (a lawyer's search of both is the real check).
 
 Sources this file learned from: the logo-design and brand-identity skills in rampstackco/claude-skills (MIT) for the architecture, application-context and hand-off ideas, restated here; see THIRD-PARTY-NOTICES.md.

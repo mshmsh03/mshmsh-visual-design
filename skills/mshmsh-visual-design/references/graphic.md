@@ -47,21 +47,24 @@ Then three levels of reading: **1 second** (the focal point: one image, word or 
 
 **Phones:** a 1080 px wide post is shown about 2.5 to 3 times smaller on a phone. On a 1080 px canvas, nothing under about 32 px, details 36 to 48 px, headlines 80 px and up, at most about 20 words on a single post. Read the export at real phone size before showing it.
 
-Kurdish and Arabic follow `rtl-kurdish-arabic.md`: 1.09 to 1.15x the Latin size, open line height, never letter-spaced or stretched to fill a line.
+Kurdish and Arabic follow `rtl-kurdish-arabic.md`: a size started from `glyph_check.py --pair` (about 1.0x the Latin for a Kufi to 1.3x for a Naskh), open line height, never letter-spaced or stretched to fill a line.
 
 ## 4. Sizes and safe zones
 
-Platforms change these; check the platform's own help page before a big campaign (sizes below checked November 2026).
+Platforms change these; check the platform's own help page before a big campaign. Each platform's numbers, with the page they come from, are in `catalogs.md` section 6 (checked December 2026).
 
 | Placement | Size (px) | Notes |
 |---|---|---|
 | Instagram feed post | 1080 x 1350 (4:5) | the reliable default, and the shape to use for boosted posts and ads |
-| Instagram, matching the profile grid | 1080 x 1440 (3:4) | the profile grid shows every post as a 3:4 tile, so keep key content in a centred 3:4 area on 4:5 posts |
-| Instagram square | 1080 x 1080 | still accepted; looks cropped in the 3:4 grid |
+| Instagram, matching the profile grid | 1080 x 1440 (3:4) | the profile grid shows posts as 3:4 tiles (press-reported; Instagram has no help page on it), so keep key content in a centred 3:4 area on 4:5 posts and check on the live profile |
+| Instagram square | 1080 x 1080 | still accepted; looks cropped in a 3:4 grid |
 | Carousel | every slide the same ratio as the first | design seams so a continuous image breaks at slide edges cleanly |
-| Stories, Reels, WhatsApp status, TikTok | 1080 x 1920 (9:16) | keep text and logos out of the top ~14% and bottom ~20% (stories) to ~35% (reels), and ~6% at each side; TikTok's buttons sit on the right |
+| Stories | 1080 x 1920 (9:16) | keep about 14% (250 px) free at the top and the bottom |
+| Reels, TikTok | 1080 x 1920 (9:16) | keep about 14% of the top, 35% of the bottom (672 px) and 6% of each side free; TikTok's buttons sit on the right and its safe zone moves with the caption, so use its template files (there is a right-to-left one for Arabic) |
+| WhatsApp status | 1080 x 1920 (9:16) | a convention: WhatsApp publishes no size or safe zone, so check in the app |
 | Meta ads | 1440 x 1800 feed, 1440 x 2560 stories and reels | Meta's recommended ad sizes, same safe zones |
-| YouTube thumbnail | 1280 x 720 | the face or object and 3 to 4 words; readable at 200 px wide |
+| YouTube thumbnail | 3840 x 2160 (16:9), 2160 x 3840 for a Short | at least 640 px wide; the face or object and 3 to 4 words, readable at 200 px wide |
+| LinkedIn, X | `catalogs.md` section 6 | each has its own feed sizes |
 
 Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594 x 841, plus 3 mm bleed on each edge. Roll-up banners vary (85 x 200 cm is common); take the size and safe area from the printer's template, because the bottom of a roll-up hides inside the stand.
 
@@ -80,6 +83,7 @@ Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594
 - Kurdish and Arabic versions are mirrors of the Latin master, not the same layout with right-aligned text: the reading path, arrows, sequences, and the side the image sits on all flip (`rtl-kurdish-arabic.md` section 4).
 - Dates, times, prices, phone numbers, handles and URLs sit in isolated left-to-right runs, with the digits the client picked.
 - Every string Claude wrote goes on the "Text to check" list for a native read before anything is published or printed.
+- **Bilingual menus and leading.** Kurdish lines need a line height of 1.55 to 1.85 and Latin lines 1.2 to 1.45, so the two cannot share one baseline grid by accident. Either set the Kurdish leading as a whole multiple of the Latin one (for example Latin 4.5 mm, Kurdish 9 mm), or give each column its own grid and line up only the rows that must meet: the item and its price. Measure the row tops across the page; the price rows share one y position (this is the skill's own rule: no printed source was found for it).
 - Kurdish and Arabic text that wraps to two or more lines needs line height 1.55 to 1.85 (a single line of display text may be tighter). `node scripts/tells.mjs <html>` measures it, and checks the dots and marks don't collide when you open it up.
 
 ## 7. Photos, colour and contrast
@@ -117,6 +121,6 @@ No fake urgency ("only 2 left" when it isn't true), invented reviews, follower c
 - [ ] Every format of a campaign seen side by side.
 - [ ] No three identical panels or row of equal cards: one is the hero, or the set is one object.
 - [ ] No web-button shapes (a solid pill with a few words) on a printed piece.
-- [ ] QR codes and links tested from the exported file.
+- [ ] QR codes and links tested from the exported file: `scripts/scan_check.py <file.png> --expect <the link>` reads each code back and checks its size, contrast, quiet zone and a phone's view.
 
 Sources this file learned from: the poster-designer skill in alterlab-ieu/alterlab-fc-skills (MIT), restated in this skill's words, with social sizes and safe zones from Instagram's and Meta's published guidance as summarised in November 2026; see THIRD-PARTY-NOTICES.md.

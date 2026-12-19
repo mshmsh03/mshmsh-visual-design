@@ -10,6 +10,7 @@ An option is usually **style family + palette + type pair + layout**. Options sh
 3. Type pairings (Latin + Kurdish/Arabic)
 4. Arabic-script Google fonts
 5. Print identity styles
+6. Social sizes and safe zones
 
 ---
 
@@ -98,7 +99,7 @@ All are OFL. Google's `arabic` subset tag does **not** mean a font can write Kur
 | Reem Kufi | 400-700 | wght | geometric Kufi headings (lacks some Arabic punctuation) |
 | Amiri | 400/700 | no | classical Naskh, formal, menus |
 | Scheherazade New, Lateef, Harmattan | various | no | reading text (SIL) |
-| Parastoo | 400-700 | wght | serif partner for Vazirmatn |
+| Parastoo | 400-700 | wght | serif partner for Vazirmatn; its ھ (U+06BE), which some Kurdish text uses for h, has no end-of-word form, so at the end of a word it shows standalone (`glyph_check.py --joins`, 2026-12-19) |
 | Playpen Sans Arabic | 100-800 | wght | playful, handwritten |
 | Aref Ruqaa | 400/700 | no | calligraphic headings (lacks some Arabic punctuation) |
 | Jomhuria, Katibeh | 400 | no | display only |
@@ -147,3 +148,27 @@ Business card 85x55 mm, print-ready PDF, 3 to 5 mm bleed, 300 dpi, two typefaces
 | Fresh modern | #10B981 #0EA5E9 white | rounded sans | matte | pharmacy, clinics / heavy industry |
 
 Avoid as defaults: "modern tech" (indigo/violet gradients) and "gradient modern": both are AI-look tells in print too.
+
+## 6. Social sizes and safe zones
+
+Checked December 2026 in a research round. Platforms change these: look at the platform's own help page before a big campaign. Sources come first from the platform; **secondary** means the page could only be read through a search summary, and **press** means a news report, not the platform. All sizes are in px, width x height.
+
+| Placement | Size | Keep clear / limits | Source |
+|---|---|---|---|
+| YouTube thumbnail, video | 3840 x 2160 recommended (16:9); at least 640 px wide; JPG or PNG; up to 50 MB on desktop | none given; the face or object and 3 to 4 words still have to read at 200 px wide (the skill's own rule) | https://support.google.com/youtube/answer/72431?hl=en |
+| YouTube thumbnail, Short | 2160 x 3840 (9:16) | same page | https://support.google.com/youtube/answer/72431?hl=en |
+| Reels ad (and the Reels safe zone) | 1440 x 2560 (9:16), JPG or PNG | keep about 14% of the top, 35% of the bottom and 6% of each side free of text, logos and key elements (about 269 px, 672 px and 65 px on 1080 x 1920; computed) | https://www.facebook.com/business/ads-guide/update/image/instagram-reels (the Arabic-language copy of the page; the English summary gives the same numbers) |
+| Stories ad | 1080 x 1920 (9:16) | keep about 14% (250 px) at the top and the bottom free; this page gives no larger bottom zone and no side rule. **Secondary** | https://www.facebook.com/business/help/2222978001316177 |
+| Instagram feed photo | resized to 1080 px wide; the original resolution is kept for ratios from 1.91:1 to 4:5 (1080 x 566 to 1080 x 1350). **Secondary** | older help text said 3:4; the skill's default stays 1080 x 1350 | https://help.instagram.com/1631821640426723/ |
+| Instagram file | JPEG, at most 8 MB, sRGB (other colour spaces are converted to sRGB). **Secondary** | do not upload CMYK or Display P3 files | https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media |
+| Instagram profile grid | 3:4 tiles, centre-cropped, **press-reported only** (January 2025). No Instagram help page states it | a 4:5 post loses a little at its left and right in the grid; keep key content (a brand mark, a name) inside the centred 1012 px of a 1080 x 1350 post (1350 x 0.75 = 1012.5, computed). The full post still opens uncropped. Check the live profile before relying on it | https://petapixel.com/2025/01/23/instagram-swaps-square-profile-grids-for-rectangles/ |
+| TikTok in-feed ad | 9:16, at least 540 x 960, MP4 or MOV, up to 500 MB | the safe zone is **not a fixed number**: it moves with caption length and add-ons. TikTok gives downloadable template files, with a separate **Arabic (RTL) version**: use that one for Kurdish and Arabic | https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?redirected=1 |
+| LinkedIn single-image ad | 1.91:1 = 1200 x 627 (the help page text says 628); 1:1 = 1200 x 1200 (at least 360); 4:5 = 720 x 900; JPG, PNG or GIF, at most 5 MB. **Secondary** | none given | https://www.linkedin.com/help/lms/answer/a426534/single-image-ads-advertising-specifications?lang=en |
+| X image ad | 1:1 = 1200 x 1200; 1.91:1 = 1200 x 628; PNG or JPEG, at most 5 MB; website card 800 x 418 or 800 x 800; newer ratios 4:5 = 1440 x 1800 and 2:3 = 1080 x 1620. **Secondary** | none given | https://business.x.com/en/help/campaign-setup/creative-ad-specifications |
+| WhatsApp Status | 1080 x 1920 (9:16) is a **convention**, not a platform rule | no official WhatsApp source for size, text length or safe zone was found (third-party pages disagree), so no source is given; treat it like Stories, keep text away from the top and bottom where the app puts its own buttons, and look at it in the app before delivering | no source found |
+
+- **Ads and organic posts.** The Reels and Stories rows come from Meta's *ad* pages. No organic Stories or Reels source was found, so use the same zones for organic posts and say they are the ad figures.
+- **Stories and Reels are different.** Don't use one rule for both: Stories keep 14% top and bottom; Reels keep 14% top and 35% bottom and 6% at the sides.
+- **How much text.** No platform publishes a word limit for an image. "About 20 words at most" is the skill's own rule, and no study stands behind it.
+- **Colour and format.** sRGB is the only colour space the platforms promise to keep. Instagram turns PNG into JPEG on upload (secondary), so a thin-line logo can pick up blocking: export at exactly 1080 px wide and look at the posted result.
+- **Kurdish and Arabic.** TikTok publishes an RTL version of its safe-zone file because the caption, buttons and profile sit on the other side in Arabic-language regions. Meta gives the same side margin (6%) for both. No platform says what happens with Sorani; the Arabic setting is the closest.

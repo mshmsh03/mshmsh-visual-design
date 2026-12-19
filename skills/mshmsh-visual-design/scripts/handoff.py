@@ -4,11 +4,16 @@
   python handoff.py plan  --size shop|business|organisation [--name rojhelat] [--json]
   python handoff.py check <project folder> --size shop [--allow-over "reason"] [--json]
   python handoff.py review <DESIGN.md or the project folder>
+  python handoff.py pdf <file.pdf> [--bleed MM] [--json]
+  python handoff.py ppi --px 4000x3000 --mm 841x594 --distance 2 [--json]
 
 `plan` prints the folder tree to build. `check` looks at the delivered folder and DESIGN.md:
 file count against the size's budget, the files each person needs, real vectors, fonts in PDFs,
 the guide's page count, and that DESIGN.md holds a Review and a "Could not check" list.
 `review` checks only that last part, for any job that is not a logo package (a poster, a label, a post).
+`pdf` says in one plain line what a finished PDF really is (RGB or CMYK, PDF/X or not), its page size, whether
+it has TrimBox, BleedBox and an output intent, and whether the fonts are inside; then the questions to ask the
+print shop. `ppi` says whether a picture has enough pixels for its printed size and viewing distance.
 Exit 0 = fine, 1 = something to fix, 2 = bad command. Python 3.8+, standard library only.
 """
 import argparse
@@ -16,6 +21,7 @@ import json
 import pathlib
 import re
 import sys
+import zlib
 
 SIZES = ("shop", "business", "organisation")
 ASK = "Tell me the size of the client: shop, business or organisation"
@@ -437,6 +443,210 @@ def cmd_review(a):
     return 0
 
 
+# ---------------------------------------------------------------- pdf: what the file really is
+
+CONTENT_SKIP = re.compile(rb"/Subtype\s*/(?:Image|Type1C|CIDFontType0C|OpenType)|/Length[123]\b|/Type\s*/(?:ObjStm|XRef|Metadata)"
+                          rb"|/N\s+[134]\b|/CIDToGIDMap|/FunctionType")
+SHOP_QUESTIONS = [
+    "Which PDF do they want: PDF/X-1a, PDF/X-4, or any PDF that opens and prints?",
+    "Which colour profile do they print to: FOGRA39, FOGRA51 or FOGRA52, or none?",
+    "What is their total ink limit (often 300%)?",
+    "Do they take RGB files, or must the file be CMYK?",
+]
+
+
+def pdf_text(b):
+    """(everything searchable as text, the page-content streams). Chrome keeps its page, font and catalogue
+    dictionaries inside compressed object streams, so every FlateDecode stream is decompressed before searching."""
+    texts, content = [b.decode("latin-1")], []
+    for m in re.finditer(rb"stream\r?\n", b):
+        end = b.find(b"endstream", m.end())
+        if end < 0:
+            continue
+        try:
+            data = zlib.decompressobj().decompress(b[m.end():end])
+        except zlib.error:
+            continue
+        head = b[max(0, b.rfind(b" obj", 0, m.start())):m.start()]
+        t = data.decode("latin-1")
+        texts.append(t)
+        if not CONTENT_SKIP.search(head):
+            content.append(t)
+        elif re.search(rb"/Subtype\s*/Image", head):
+            texts.append(head.decode("latin-1"))
+    return "\n".join(texts), "\n".join(content)
+
+
+def mm_text(w_pt, h_pt):
+    return "%.1f x %.1f mm" % (w_pt * 25.4 / 72, h_pt * 25.4 / 72)
+
+
+def pdf_report(path, bleed=None):
+    b = pathlib.Path(path).read_bytes()
+    if not b.startswith(b"%PDF-"):
+        raise ValueError("%s is not a PDF file." % pathlib.Path(path).name)
+    text, content = pdf_text(b)
+    pages = len(re.findall(r"/Type\s*/Page(?![A-Za-z])", text))
+    if not pages:
+        counts = [int(x) for x in re.findall(r"/Count\s+(\d+)", text)]
+        pages = max(counts) if counts else 0
+    sizes = []
+    for m in re.finditer(r"/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]", text):
+        x0, y0, x1, y1 = (float(v) for v in m.groups())
+        sizes.append(mm_text(abs(x1 - x0), abs(y1 - y0)))
+    page_mm = sorted(set(sizes), key=sizes.index)
+    trims = len(re.findall(r"/TrimBox\s*\[", text))
+    bleeds = len(re.findall(r"/BleedBox\s*\[", text))
+    intent = re.search(r"/OutputIntents\s*\[\s*(?:<<|\d)", text) is not None
+    pdfx = bool(re.search(r"/GTS_PDFXVersion\b|/S\s*/GTS_PDFX\b|pdfx:GTS_PDFXVersion", text))
+    rgb_ops = len(re.findall(r"(?<![\w.])-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+(?:rg|RG)\b", content))
+    cmyk_ops = len(re.findall(r"(?<![\w.])(?:-?[\d.]+\s+){4}[kK]\b", content))
+    images = {"rgb": 0, "cmyk": 0}
+    for m in re.finditer(r"/Subtype\s*/Image[^>]*?/ColorSpace\s*/Device(RGB|CMYK)", text):
+        images[m.group(1).lower()] += 1
+    rgb, cmyk = rgb_ops + images["rgb"], cmyk_ops + images["cmyk"]
+    if not rgb and not cmyk:
+        rgb, cmyk = ("/DeviceRGB" in text), ("/DeviceCMYK" in text)
+    colour = "mixed" if rgb and cmyk else "RGB" if rgb else "CMYK" if cmyk else "grey or none"
+    n_fonts = len(re.findall(r"<<[^<>]*/Type\s*/Font(?![A-Za-z])[^<>]*/Subtype\s*/(?:TrueType|Type1|CIDFontType[02]|MMType1)\b[^<>]*>>"
+                             r"|<<[^<>]*/Subtype\s*/(?:TrueType|Type1|CIDFontType[02]|MMType1)\b[^<>]*/Type\s*/Font(?![A-Za-z])[^<>]*>>", text))
+    n_embedded = len(re.findall(r"<<[^<>]*/Type\s*/FontDescriptor[^<>]*/FontFile\d?(?![A-Za-z])[^<>]*>>", text))
+    type3 = len(re.findall(r"/Subtype\s*/Type3\b", text))
+    if not n_fonts:                                  # dictionaries with other key order: fall back to the descriptors
+        n_fonts = len(re.findall(r"/Type\s*/FontDescriptor(?![A-Za-z])", text))
+    fonts_ok = n_embedded >= n_fonts
+    chrome = bool(re.search(r"/Producer\s*\(\s*(?:Skia/PDF|Chromium|Google Chrome)", text))
+    notx = "" if pdfx and intent else "not PDF/X"
+    if pdfx and intent:
+        summary = "%s PDF/X file with an output intent: the colours are made for one print condition." % colour
+    elif intent:
+        summary = "%s PDF with an output intent, but not marked PDF/X: ask the shop if it is enough." % colour
+    elif colour == "RGB":
+        summary = "RGB PDF%s, not PDF/X (no output intent): the shop converts the colours." % (" from Chrome" if chrome else "")
+    elif colour == "CMYK":
+        summary = ("CMYK PDF%s, not PDF/X (no output intent): the colours are plain device CMYK; "
+                   "the shop's profile decides how they print." % (" from Chrome" if chrome else ""))
+    elif colour == "mixed":
+        summary = ("PDF%s with RGB and CMYK colour mixed, not PDF/X (no output intent): the shop converts "
+                   "the RGB parts." % (" from Chrome" if chrome else ""))
+    else:
+        summary = "PDF%s with grey or no colour, not PDF/X (no output intent)." % (" from Chrome" if chrome else "")
+    trim_if_bleed = None
+    if bleed and sizes and not trims:
+        m = re.match(r"([\d.]+) x ([\d.]+) mm", page_mm[0])
+        trim_if_bleed = "%.1f x %.1f mm" % (float(m.group(1)) - 2 * bleed, float(m.group(2)) - 2 * bleed)
+    return {"file": pathlib.Path(path).name, "summary": summary, "pages": pages, "page_mm": page_mm,
+            "trimbox": bool(trims) and trims >= max(pages, 1), "bleedbox": bool(bleeds) and bleeds >= max(pages, 1),
+            "output_intent": intent, "pdfx": bool(pdfx and intent), "colour": colour, "image_rgb": images["rgb"],
+            "fonts": n_fonts, "fonts_embedded": bool(n_fonts) and fonts_ok, "type3_fonts": type3, "from_chrome": chrome,
+            "trim_if_bleed": trim_if_bleed, "questions": SHOP_QUESTIONS}
+
+
+def cmd_pdf(a):
+    p = pathlib.Path(a.file)
+    if not p.is_file():
+        print("I can't find %s. Check the path." % p, file=sys.stderr)
+        return 2
+    try:
+        bleed = float(a.bleed) if a.bleed is not None else None
+        if bleed is not None and bleed <= 0:
+            raise ValueError("--bleed is the bleed in millimetres, more than 0 (usually 3).")
+        r = pdf_report(p, bleed)
+    except ValueError as e:
+        print(str(e) if "PDF" in str(e) or "bleed" in str(e) else "--bleed must be a number of millimetres, like 3.", file=sys.stderr)
+        return 2
+    if a.json:
+        print(json.dumps(r, indent=1, ensure_ascii=False))
+        return 0
+    yn = lambda v: "yes" if v else "no"
+    print(r["file"])
+    print("What it is: " + r["summary"])
+    print("Pages: %d, size %s" % (r["pages"], ", ".join(r["page_mm"]) or "unknown"))
+    print("TrimBox: %s%s" % (yn(r["trimbox"]), "" if r["trimbox"] else "  (the file does not say where to cut: tell the shop the trim size%s)"
+                             % (", %s if the page has %g mm of bleed" % (r["trim_if_bleed"], bleed) if r["trim_if_bleed"] else "")))
+    print("BleedBox: %s" % yn(r["bleedbox"]))
+    print("Output intent (PDF/X): %s" % yn(r["output_intent"]))
+    print("Colour: %s%s" % (r["colour"], " (%d picture%s still RGB)" % (r["image_rgb"], "" if r["image_rgb"] == 1 else "s")
+                            if r["image_rgb"] and r["colour"] == "mixed" else ""))
+    if r["fonts"]:
+        print("Fonts: %d, %s" % (r["fonts"], "all embedded" if r["fonts_embedded"]
+                                 else "NOT all embedded: outline the text or embed the fonts, or other computers swap them"))
+    else:
+        print("Fonts: none found (text outlined, or no text)")
+    if r["type3_fonts"]:
+        print("Type 3 fonts: %d. Chrome writes these for a variable font file; use static font files (print.md section 4)."
+              % r["type3_fonts"])
+    print("Ask the print shop:")
+    for q in r["questions"]:
+        print("- " + q)
+    print("This reads the file's text, so it is approximate; the shop's own file check decides.")
+    return 0
+
+
+# ---------------------------------------------------------------- ppi: pixels for the printed size
+
+# HP's large-format guide gives 300 ppi for close viewing, 100 to 150 for posters seen from 1.5 to 3 m and
+# 50 to 100 for banners from 6 m (a shop guide, secondary). The steps at 1 m (150) and at 3 to 6 m (75) lie
+# between those ranges: no source gives them.
+def ppi_target(distance):
+    """(ppi to aim for, how to say it, a note on where the number comes from)"""
+    if distance <= 0.5:
+        return 300, "300", "300 ppi is the figure for things held in the hand or read close up."
+    if distance <= 1.0:
+        return 150, "150", "About 150 ppi at a metre: a middle value between the close-up and poster figures (no source gives it)."
+    if distance <= 3.0:
+        return 100, "100 to 150", "100 to 150 ppi is the figure for posters seen from 1.5 to 3 m."
+    if distance < 6.0:
+        return 75, "75", "About 75 ppi from 3 to 6 m: a middle value between the poster and banner figures (no source gives it)."
+    return 50, "50 to 100", "50 to 100 ppi is the figure for banners seen from 6 m or more."
+
+
+def pair(text, what):
+    m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)\s*", text or "")
+    if not m or float(m.group(1)) <= 0 or float(m.group(2)) <= 0:
+        raise ValueError("%s must be two numbers like %s (you wrote '%s')." % (what, "4000x3000" if "pixel" in what else "841x594", text))
+    return float(m.group(1)), float(m.group(2))
+
+
+def ppi_report(px, mm, distance):
+    ppi = min(px[0] / (mm[0] / 25.4), px[1] / (mm[1] / 25.4))
+    need, label, note = ppi_target(distance)
+    verdict = "ok" if ppi >= 0.95 * need else "soft" if ppi >= 0.7 * need else "low"
+    return {"ppi": round(ppi, 1), "need_ppi": need, "need_text": label, "note": note, "verdict": verdict, "distance_m": distance,
+            "px_needed": [int(round(mm[0] / 25.4 * need)), int(round(mm[1] / 25.4 * need))],
+            "max_mm_at_need": [round(px[0] / need * 25.4, 1), round(px[1] / need * 25.4, 1)]}
+
+
+def cmd_ppi(a):
+    try:
+        if a.distance is None:
+            raise ValueError("Tell me how far away the print is seen from, in metres: --distance 0.4 for a card in the hand, "
+                             "1 for a menu on a table, 2 for a poster, 6 for a banner.")
+        distance = float(a.distance)
+        if distance <= 0:
+            raise ValueError("--distance is in metres and more than 0 (for example 2).")
+        r = ppi_report(pair(a.px, "--px (the picture's width x height in pixels)"), pair(a.mm, "--mm (the printed width x height in millimetres)"), distance)
+    except ValueError as e:
+        print(str(e) if len(str(e)) > 30 else "--distance must be a number of metres, like 2.", file=sys.stderr)
+        return 2
+    if a.json:
+        print(json.dumps(r, indent=1))
+        return 0
+    print("The picture prints at %.0f ppi (the smaller of its two directions)." % r["ppi"])
+    print("Seen from %g m, aim for about %s ppi. %s" % (distance, r["need_text"], r["note"]))
+    if r["verdict"] == "ok":
+        print("That is enough. Place it at this size.")
+    elif r["verdict"] == "soft":
+        print("A little soft: fine for a quick look, check it on the proof. For a sharp print it needs about %d x %d pixels at this size."
+              % tuple(r["px_needed"]))
+    else:
+        print("Too low: it will look blurry. At this size it needs about %d x %d pixels. Ask for a bigger picture, print it smaller "
+              "(no more than %.0f x %.0f mm at %d ppi), or accept a soft print." % (r["px_needed"][0], r["px_needed"][1],
+                                                                                  r["max_mm_at_need"][0], r["max_mm_at_need"][1], r["need_ppi"]))
+    print("Source for the targets: HP large-format printing guide (a shop guide, not a standard); the thresholds are in print.md section 3.")
+    return 0
+
+
 # ---------------------------------------------------------------- command line
 
 class Args(argparse.ArgumentParser):
@@ -464,12 +674,26 @@ def main(argv=None):
     ck.add_argument("--json", action="store_true")
     rv = sub.add_parser("review", help="check that DESIGN.md holds the review (any job, not only a logo package)")
     rv.add_argument("path", help="DESIGN.md, or the project folder it is in")
+    pf = sub.add_parser("pdf", help="say what a finished PDF really is, and what to ask the print shop")
+    pf.add_argument("file")
+    pf.add_argument("--bleed", metavar="MM", help="the bleed the page has, to say what the trim would be")
+    pf.add_argument("--json", action="store_true")
+    pp = sub.add_parser("ppi", help="does a picture have enough pixels for its printed size and viewing distance")
+    pp.add_argument("--px", help="the picture's width x height in pixels, like 4000x3000")
+    pp.add_argument("--mm", help="the printed width x height in millimetres, like 841x594")
+    pp.add_argument("--distance", help="how far away it is seen from, in metres")
+    pp.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if not a.cmd:
         ap.error("Use `plan --size shop` to see what to build, `check <folder> --size shop` to check it, "
-                 "or `review DESIGN.md` for any other job.")
+                 "`review DESIGN.md` for any other job, `pdf file.pdf` to say what a PDF is, "
+                 "or `ppi` to check a picture's pixels.")
     if a.cmd == "review":
         return cmd_review(a)
+    if a.cmd == "pdf":
+        return cmd_pdf(a)
+    if a.cmd == "ppi":
+        return cmd_ppi(a)
     if a.size not in SIZES:
         ap.error(ASK)
     return cmd_plan(a) if a.cmd == "plan" else cmd_check(a)
