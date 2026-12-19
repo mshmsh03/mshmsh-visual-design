@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.4.0 (2026-12-19)
+
+A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (81 in all).
+
+Print files, told honestly:
+- `cmyk.py pdf --bleed MM` writes TrimBox and BleedBox on every page (the trim is the page less the bleed on each side) and replaces any old ones.
+- New `handoff.py pdf file.pdf`: one plain line on what the file is (RGB or CMYK, PDF/X or not), its page size, TrimBox, BleedBox and output intent, and the four questions for the print shop. It reads Chrome's compressed object streams. `print.md` says plainly that a Chrome PDF is RGB, has no output intent and is not PDF/X.
+- `cmyk.py colours` and `swatches` take `--paper coated|uncoated` (uncoated: dot gain 22%, total ink 300%, black at most 96%); the report names the paper and says uncoated prints duller. `colours "cmyk:C,M,Y,K"` warns when a recipe's total ink is over 300%. `print.md` adds the foil, spot UV and emboss minimums (marked secondary) and the FOGRA names.
+- New `handoff.py ppi`: a picture's pixels against its printed size and viewing distance, with a verdict. `print.md` and `craft.md` replace "300 dpi for everything" with 300 in the hand, about 150 at a metre, 100 to 150 at 1.5 to 3 m and 50 to 100 from 6 m.
+
+Barcodes:
+- `ean13.py` draws bars of 22.86 mm at 100% (they were 22.85, which GS1 fails). `--bar-height` and `--label` refuse bars shorter than GS1's minimum (18.29 mm at 80%) and a label too small, and say what is needed. Red, orange and yellow bars are refused (they were only warned about); `--ground none|#hex` puts the bars straight on the pack colour. `packaging.md` section 7 gives the numbers.
+
+Honest hand-off lines:
+- `identity.md`: the free trademark search covered WIPO and the web, not the Iraqi or Kurdistan Region registers, which are separate, so a lawyer's search of both is the real check; Pantone values are "the nearest match; confirm on the printer's swatch book".
+
+Kurdish and Arabic text:
+- New `scripts/rtl_text.py`: reports, with the line and the snippet, Persian digits (U+06F0 to U+06F9) in a Kurdish or Arabic piece (Sorani uses U+0660 to U+0669), two digit systems in one piece, ASCII `? , ;` touching Arabic-script words, tatweel, and Arabic yeh and kaf in Kurdish words (from r12a's confusables table). `--digits` takes the client's choice.
+- `rtl-kurdish-arabic.md`: which digits and punctuation, asked once per client and written down; a justification policy (start-aligned by default; justify only with real kashida, at most one per word; never tatweel or wide gaps).
+
+Text the client never wrote:
+- `tells.mjs --brief <file>` lists every line of visible text with a word the client's brief doesn't have. `review.md` section 5: every line of text on a piece is in the brief or on a "Text to check" list the client sees.
+
+Social sizes:
+- `catalogs.md` section 6: YouTube thumbnails 3840 x 2160 (2160 x 3840 for Shorts), separate Stories (14% top and bottom) and Reels (14% top, 35% bottom, 6% sides) zones, LinkedIn and X sizes, the Instagram 3:4 grid marked press-reported only, WhatsApp Status a convention with no official source. Every row has its source. `graphic.md` section 4 now agrees with it and points there.
+
 ## 3.3.1 (2026-12-19)
 
 - `shoot.mjs` and `tells.mjs` wait up to 60 s for the browser to start, where they waited 15. On GitHub's machine a cold start once took longer, and the check on main failed with "Chrome did not start". A browser that closes with an error before it is ready (a wrong `CHROME_PATH`, a missing library) is now reported at once, with its exit code, so the longer wait never slows down a real failure. A launcher that hands over to the browser and closes with exit code 0 is still waited for.

@@ -97,7 +97,7 @@ A price list is Read even when its brand is loud: the brand lives in precise det
 - One treatment for every photo on a page (untouched, or all greyscale, or all multiplied on a field), and two aspect ratios for most pictures.
 - No device mockups, stock 3D blobs, people-at-laptops, gradient blobs, colour washes, duotone or tilted polaroids by default.
 - Bright and natural beat dark and moody unless the brand is night-time. A picture leads its piece or stays small.
-- Print pictures at 300 dpi at their placed size; check by placed size, not file size.
+- Pictures need about 300 ppi at their placed size for what is held in the hand, and less for what is seen from further away (about 150 at a metre, 100 to 150 for a poster across a room): `print.md` section 3, and `handoff.py ppi` works it out. Check by placed size, not file size.
 
 **Icons:**
 - One set (Lucide, Phosphor or Tabler, or icons drawn from the client's own material), one stroke weight, one size per role. Match visual weight: two bold icons beside thin ones looked wrong.

@@ -55,3 +55,6 @@ def run(ctx):
              all(k in pm for k in ("300 ppi", "150 ppi", "100 to 150", "50 to 100", "hp.com")) and "secondary" in pm.lower(), "")
     ctx.step("print.md points to `handoff.py ppi` and no longer says 300 dpi for everything",
              "handoff.py ppi" in pm and "**Images:** 300 dpi at final size." not in pm, "")
+    craft = (ctx.sd / "references" / "craft.md").read_text(encoding="utf-8")
+    ctx.step("craft.md no longer says 300 dpi for every picture: it gives the distance rule and points to print.md section 3",
+             "Print pictures at 300 dpi at their placed size" not in craft and "print.md` section 3" in craft and "handoff.py ppi" in craft, "")

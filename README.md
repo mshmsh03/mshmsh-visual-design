@@ -93,14 +93,15 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 | `skills/mshmsh-visual-design/references/resources.md` | Free tools, fonts, icons, assets with licences, packaging tools, references, learning |
 | `skills/mshmsh-visual-design/references/catalogs.md` | Style families, palettes by trade, type pairings, Arabic-script fonts, print identity styles |
 | `skills/mshmsh-visual-design/scripts/glyph_check.py` | Finds characters a font can't draw (boxes) |
+| `skills/mshmsh-visual-design/scripts/rtl_text.py` | Finds Persian digits, mixed digit systems, ASCII punctuation, tatweel and Arabic yeh and kaf in Kurdish or Arabic text |
 | `skills/mshmsh-visual-design/scripts/contrast.py` | WCAG contrast ratios |
 | `skills/mshmsh-visual-design/scripts/shoot.mjs` | Renders an HTML or SVG piece to PNG at any size, right-to-left, and to PDF for print |
 | `skills/mshmsh-visual-design/scripts/deal.py` | Deals five design directions at random, each from a different family (print, identities, packs, illustration, graphic pieces), so options aren't the usual default |
 | `skills/mshmsh-visual-design/scripts/recommend.py` | Marks the option a comparison page recommends by a fixed rule: something only this client has, passes its tests, looks like nothing known |
-| `skills/mshmsh-visual-design/scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size |
-| `skills/mshmsh-visual-design/scripts/cmyk.py` | Print colour: what a screen colour prints as and how far it shifts, RGB PDFs made CMYK (brand colours pinned with `--map`), a PDF colour check, and screen-beside-print swatches |
-| `skills/mshmsh-visual-design/scripts/handoff.py` | A hand-off sized to the client (a shop about 30 files, a business 60 to 90, an organisation up to about 150), and a check that the review was written down |
-| `skills/mshmsh-visual-design/scripts/tells.mjs` | Flags repeated identical panels, web-button shapes and tight Kurdish or Arabic lines on a print piece or post made in HTML |
+| `skills/mshmsh-visual-design/scripts/ean13.py` | Checks a GTIN's check digit and draws its EAN-13 barcode at exact GS1 size; refuses bars shorter than GS1 allows, a label too small, and red, orange or yellow bars |
+| `skills/mshmsh-visual-design/scripts/cmyk.py` | Print colour on coated or uncoated paper: what a screen colour prints as and how far it shifts, RGB PDFs made CMYK (brand colours pinned with `--map`, TrimBox and BleedBox with `--bleed`), a PDF colour check, and screen-beside-print swatches |
+| `skills/mshmsh-visual-design/scripts/handoff.py` | A hand-off sized to the client (a shop about 30 files, a business 60 to 90, an organisation up to about 150), a check that the review was written down, what a print PDF really is (`pdf`), and whether a picture has the pixels for its size and viewing distance (`ppi`) |
+| `skills/mshmsh-visual-design/scripts/tells.mjs` | Flags repeated identical panels, web-button shapes and tight Kurdish or Arabic lines on a print piece or post made in HTML, and, with `--brief`, text the client never wrote |
 | `skills/mshmsh-visual-design/assets/compare.html` | The side-by-side comparison page |
 | `skills/mshmsh-visual-design/assets/logo-sheet.html` | Every logo test on one sheet |
 | `skills/mshmsh-visual-design/assets/pack-mockup.html` | A 3D box and jar mockup from flat panel artwork |

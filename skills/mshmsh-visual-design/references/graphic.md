@@ -51,17 +51,20 @@ Kurdish and Arabic follow `rtl-kurdish-arabic.md`: 1.09 to 1.15x the Latin size,
 
 ## 4. Sizes and safe zones
 
-Platforms change these; check the platform's own help page before a big campaign (sizes below checked November 2026).
+Platforms change these; check the platform's own help page before a big campaign. Each platform's numbers, with the page they come from, are in `catalogs.md` section 6 (checked December 2026).
 
 | Placement | Size (px) | Notes |
 |---|---|---|
 | Instagram feed post | 1080 x 1350 (4:5) | the reliable default, and the shape to use for boosted posts and ads |
-| Instagram, matching the profile grid | 1080 x 1440 (3:4) | the profile grid shows every post as a 3:4 tile, so keep key content in a centred 3:4 area on 4:5 posts |
-| Instagram square | 1080 x 1080 | still accepted; looks cropped in the 3:4 grid |
+| Instagram, matching the profile grid | 1080 x 1440 (3:4) | the profile grid shows posts as 3:4 tiles (press-reported; Instagram has no help page on it), so keep key content in a centred 3:4 area on 4:5 posts and check on the live profile |
+| Instagram square | 1080 x 1080 | still accepted; looks cropped in a 3:4 grid |
 | Carousel | every slide the same ratio as the first | design seams so a continuous image breaks at slide edges cleanly |
-| Stories, Reels, WhatsApp status, TikTok | 1080 x 1920 (9:16) | keep text and logos out of the top ~14% and bottom ~20% (stories) to ~35% (reels), and ~6% at each side; TikTok's buttons sit on the right |
+| Stories | 1080 x 1920 (9:16) | keep about 14% (250 px) free at the top and the bottom |
+| Reels, TikTok | 1080 x 1920 (9:16) | keep about 14% of the top, 35% of the bottom (672 px) and 6% of each side free; TikTok's buttons sit on the right and its safe zone moves with the caption, so use its template files (there is a right-to-left one for Arabic) |
+| WhatsApp status | 1080 x 1920 (9:16) | a convention: WhatsApp publishes no size or safe zone, so check in the app |
 | Meta ads | 1440 x 1800 feed, 1440 x 2560 stories and reels | Meta's recommended ad sizes, same safe zones |
-| YouTube thumbnail | 1280 x 720 | the face or object and 3 to 4 words; readable at 200 px wide |
+| YouTube thumbnail | 3840 x 2160 (16:9), 2160 x 3840 for a Short | at least 640 px wide; the face or object and 3 to 4 words, readable at 200 px wide |
+| LinkedIn, X | `catalogs.md` section 6 | each has its own feed sizes |
 
 Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594 x 841, plus 3 mm bleed on each edge. Roll-up banners vary (85 x 200 cm is common); take the size and safe area from the printer's template, because the bottom of a roll-up hides inside the stand.
 

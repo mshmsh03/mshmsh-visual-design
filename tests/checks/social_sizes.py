@@ -56,3 +56,14 @@ def run(ctx):
     ctx.step("old numbers are gone: no 1280 x 720 thumbnail and no '20%' bottom rule for stories",
              not re.search(r"1280\s*x\s*720", cat) and "bottom ~20%" not in cat and "20% (stories)" not in cat)
     ctx.step("the section names its date and says platforms change", "december 2026" in low and "change" in low)
+
+    # graphic.md section 4 must agree with catalogs.md section 6 and point there for the sources
+    gr = (ctx.sd / "references" / "graphic.md").read_text(encoding="utf-8")
+    g4 = re.search(r"^## 4\. [^\n]*\n(.*?)(?=^## |\Z)", gr, re.S | re.M)
+    g4 = g4.group(1) if g4 else ""
+    ctx.step("graphic.md section 4 points to catalogs.md section 6 for each platform's numbers and source",
+             "catalogs.md` section 6" in g4, g4[:300])
+    ctx.step("graphic.md section 4 has no old numbers: no 'bottom ~20%' for stories, and the YouTube thumbnail is 3840 x 2160",
+             "bottom ~20%" not in g4 and "3840 x 2160" in g4 and not re.search(r"\|\s*YouTube thumbnail\s*\|\s*1280 x 720\s*\|", g4), g4[:600])
+    ctx.step("graphic.md section 4 calls the 3:4 profile grid press-reported, to check on the live profile",
+             "press" in g4.lower() and "live profile" in g4.lower(), g4[:600])
