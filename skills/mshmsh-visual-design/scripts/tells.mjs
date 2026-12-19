@@ -61,18 +61,25 @@ const proc = spawn(chrome, [
   "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
   "--disable-extensions", "about:blank",
 ], { stdio: "ignore" });
+// A browser that closes with an error before it is ready (a wrong CHROME_PATH, a missing library) is
+// reported at once. Exit code 0 is a launcher handing over to the browser, so the wait goes on.
+let closed = null;
+proc.on("exit", (code, signal) => { if (code !== 0) closed = signal ? `stopped by ${signal}` : `exit code ${code}`; });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function devtoolsUrl() {
   const file = path.join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 150; i++) {
+  // A cold start on GitHub's machine once took longer than 15 s, so wait up to 60.
+  const until = Date.now() + 60000;
+  while (Date.now() < until) {
     if (fs.existsSync(file)) {
       const [port, wsPath] = fs.readFileSync(file, "utf8").trim().split("\n");
       if (port && wsPath) return `ws://127.0.0.1:${port}${wsPath}`;
     }
+    if (closed) throw new Error(`${path.basename(chrome)} closed before it was ready (${closed}).`);
     await sleep(100);
   }
-  throw new Error("Chrome did not start (no DevToolsActivePort).");
+  throw new Error("Chrome did not start within 60 s (no DevToolsActivePort).");
 }
 
 let ws, nextId = 1;

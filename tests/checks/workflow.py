@@ -73,9 +73,9 @@ def run(ctx):
                  f"add a line for scripts/{tool} under 'Scripts (run from this skill's folder ...)'")
         ctx.step(f"README's file table has a row for scripts/{tool}",
                  f"| `skills/mshmsh-visual-design/scripts/{tool}` |" in readme)
-    top = re.search(r"^## (\d+\.\d+\.\d+)", log, re.M)
-    ctx.step("the changelog's newest entry is 3.3.0", bool(top) and top.group(1) == "3.3.0",
-             top.group(1) if top else "no version heading")
+    top = re.search(r"^## (\d+)\.(\d+)\.(\d+)", log, re.M)
+    ctx.step("the changelog's newest entry is 3.3.0 or later", bool(top) and tuple(map(int, top.groups())) >= (3, 3, 0),
+             ".".join(top.groups()) if top else "no version heading")
     ctx.step("the 3.3.0 entry names the three new tools", all(t in under(log, "3.3.0") for t in TOOLS))
 
     # 2. Each workflow step calls the tool that belongs to it.
