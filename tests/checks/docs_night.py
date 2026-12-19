@@ -32,7 +32,18 @@ def run(ctx):
     ctx.step("SKILL.md: the deal.py line says graphic and print deals keep one card built on a local visual source",
              "local visual source" in dl and "Local source" in dl, dl)
 
-    for word, what in (("--joins", "glyph_check.py --joins"), ("Parastoo", "the font the joining check caught"),
+    sl = line(skill, "`scripts/scan_check.py")
+    ctx.step("SKILL.md names scripts/scan_check.py with --expect and the zxing-cpp it needs",
+             "--expect" in sl and "zxing-cpp" in sl, sl)
+    ctx.step("README has a row for scan_check.py", "| `skills/mshmsh-visual-design/scripts/scan_check.py`" in readme)
+    refs = ctx.sd / "references"
+    for guide, needle in (("graphic.md", "QR codes and links"), ("print.md", "**QR codes:**"), ("packaging.md", "**QR codes:**")):
+        gl2 = line((refs / guide).read_text(encoding="utf-8"), needle)
+        ctx.step(f"{guide}: the QR line runs scan_check.py on the exported file", "scan_check.py" in gl2, gl2)
+    pk = (refs / "packaging.md").read_text(encoding="utf-8")
+    ctx.step("packaging.md: barcodes are checked in red light with scan_check.py", "red light" in pk and "scan_check.py" in line(pk, "red light"))
+
+    for word, what in (("scan_check.py", "scan_check.py"), ("--joins", "glyph_check.py --joins"), ("Parastoo", "the font the joining check caught"),
                        ("logo_gaps.py", "logo_gaps.py"), ("Sticker cut", "the sticker cut cell"),
                        ("Local source", "the local-source cards"), ("allergen", "the allergen standard"),
                        ("I like, I wish, what if", "feedback read as a goal")):

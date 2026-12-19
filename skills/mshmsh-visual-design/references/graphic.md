@@ -121,6 +121,6 @@ No fake urgency ("only 2 left" when it isn't true), invented reviews, follower c
 - [ ] Every format of a campaign seen side by side.
 - [ ] No three identical panels or row of equal cards: one is the hero, or the set is one object.
 - [ ] No web-button shapes (a solid pill with a few words) on a printed piece.
-- [ ] QR codes and links tested from the exported file.
+- [ ] QR codes and links tested from the exported file: `scripts/scan_check.py <file.png> --expect <the link>` reads each code back and checks its size, contrast, quiet zone and a phone's view.
 
 Sources this file learned from: the poster-designer skill in alterlab-ieu/alterlab-fc-skills (MIT), restated in this skill's words, with social sizes and safe zones from Instagram's and Meta's published guidance as summarised in November 2026; see THIRD-PARTY-NOTICES.md.

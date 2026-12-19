@@ -2,7 +2,10 @@
 
 ## 3.4.0 (2026-12-19)
 
-A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (126 in all).
+A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (145 in all; 19 of them in `scan_check.py`).
+
+Codes read back:
+- New `scan_check.py`: reads every QR code and barcode in an exported file with zxing-cpp and prints what each says, so a placeholder or an old link is caught before print. It gives the printed size from the file's resolution, grades the contrast as ISO/IEC 15415 and 15416 grade symbol contrast (barcodes in red light, as shop scanners read them, so red bars fail however dark they look; QR codes in white light), checks the quiet zone (4 modules round a QR code, 11 and 7 beside an EAN-13, and not cut by the edge of the piece) and whether a phone reads it from 10 times its width (shrunk to the 285 pixels a phone sees then, and softened). A QR code under 20 mm gets a warning; an EAN-13 outside 80 to 200% fails. `--expect` names the link each code must carry. `graphic.md`, `print.md` and `packaging.md` run it on the exported file before the printed proof.
 
 Print files, told honestly:
 - `cmyk.py pdf --bleed MM` writes TrimBox and BleedBox on every page (the trim is the page less the bleed on each side) and replaces any old ones.
