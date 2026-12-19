@@ -83,6 +83,7 @@ Print formats: A5 148 x 210 mm, A4 210 x 297, A3 297 x 420, A2 420 x 594, A1 594
 - Kurdish and Arabic versions are mirrors of the Latin master, not the same layout with right-aligned text: the reading path, arrows, sequences, and the side the image sits on all flip (`rtl-kurdish-arabic.md` section 4).
 - Dates, times, prices, phone numbers, handles and URLs sit in isolated left-to-right runs, with the digits the client picked.
 - Every string Claude wrote goes on the "Text to check" list for a native read before anything is published or printed.
+- **Bilingual menus and leading.** Kurdish lines need a line height of 1.55 to 1.85 and Latin lines 1.2 to 1.45, so the two cannot share one baseline grid by accident. Either set the Kurdish leading as a whole multiple of the Latin one (for example Latin 4.5 mm, Kurdish 9 mm), or give each column its own grid and line up only the rows that must meet: the item and its price. Measure the row tops across the page; the price rows share one y position (this is the skill's own rule: no printed source was found for it).
 - Kurdish and Arabic text that wraps to two or more lines needs line height 1.55 to 1.85 (a single line of display text may be tighter). `node scripts/tells.mjs <html>` measures it, and checks the dots and marks don't collide when you open it up.
 
 ## 7. Photos, colour and contrast

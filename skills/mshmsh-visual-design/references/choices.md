@@ -122,12 +122,14 @@ Before and after:
 | A mix: "A with C's type", "D and J" | Build the mix as a new option and show it next to the originals, then confirm with a short question. |
 | "X, but change it" / "I like the idea, not that look" | Keep X's structure and offer variations on what they pointed at. |
 | "you do you", "you decide", "do what's needed" | Pick the recommended option for this decision (or the rest of the queue if they said so). Say what you picked and why, keep the alternates, and log it as "decided for you" so they can reverse it. |
+| "I don't like the green" (or the font, the shape) | Read it as a goal the green fails, not as taste. Ask which one: does it stand out from the competitors? print right? read well on the ground? Then offer options that differ on that problem, not only in hue. |
 | "not nice", "I don't like that design" | Revert to the version before, then offer fresh options. Don't restyle the rejected one. |
 | "too simple", "still missing something" | Add the brand's real material (artwork, photography, a bolder type moment, the logo's shapes). More boxes and lines won't fix it. |
 | "more", "I like them but I need more" | Keep the ones they liked and deal 4 or 5 new directions with `--exclude` (every id shown so far): new concepts, not variants of the ones shown. |
 | "undo", "revert to the first design" | An exact instruction: do it, and log it. |
 | "show both", "decide later" | Keep both, log it as Open, and carry on with independent decisions. |
 | No, skip, or unticked | Keep as is and add it to Declined. Never offer it again unless they bring it up. |
+| Feedback in their own words | To give or ask for feedback, use "I like, I wish, what if": one thing that works, one thing they wish were different, one idea to try. It replaces "I don't like it" (Stanford d.school, via https://spin.atomicobject.com/i-like-i-wish-what-if/; a secondary page about team critique, not client pitches). |
 | Skipped a brief question | Infer from their own material (the printed menu, the old sign, the brand guide) and state the assumption in the recap. |
 
 ## 8. Without the question tool
