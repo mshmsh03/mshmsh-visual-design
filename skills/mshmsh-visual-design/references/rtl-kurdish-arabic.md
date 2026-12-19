@@ -28,6 +28,8 @@ Most of these rules come from real bilingual and trilingual client work (menus, 
 
 **Sorani needs these letters beyond Arabic:** ڕ ڵ ێ ۆ ە ڤ پ چ ژ گ, plus the Kurdish forms ی ک (not Arabic ي ك). Check coverage with `scripts/glyph_check.py <font> --sets kurdish` and render a real Kurdish sentence, never lorem ipsum.
 
+**Having the letter is not enough: it must join.** A font can map ڵ or ڕ and still draw it in its standalone shape inside a word, cut off from its neighbours. `scripts/glyph_check.py <font> --joins --sets kurdish` shapes each letter alone and with a joiner on each side (HarfBuzz; `python -m pip install uharfbuzz`) and names every letter whose joined forms are the standalone glyph. Run it on any font before it goes into a Kurdish piece. Joining types come from Unicode's ArabicShaping.txt (https://www.unicode.org/Public/UCD/latest/ucd/ArabicShaping.txt). It proves the joined forms exist, not that the strokes meet, so still look at a rendered sentence. Tested 2026-12-19: every font picked in the table below and the display faces in the list passed.
+
 Seen working:
 
 | Font | Use | Notes |
