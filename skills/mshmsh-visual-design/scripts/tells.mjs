@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 // tells.mjs - looks at a print piece's HTML source in headless Chrome and asks three questions that the
-// look score tends to miss. No dependencies: drives Chrome over the DevTools protocol (needs Node 22+).
+// look score tends to miss (and a fourth when you give it the client's words). No dependencies: drives
+// Chrome over the DevTools protocol (needs Node 22+).
 //
 //   1. Repeats: three or more boxes that look identical and cover a big part of the piece.
 //   2. Button shapes: a solid pill with a few words, which reads as a web button on paper.
 //   3. Kurdish line height: Arabic-script text of two or more lines set tighter than 1.5 times its size.
+//   4. With --brief: every line of visible text whose words are not in the brief (chatbots add taglines
+//      nobody asked for). Numbers and the brief's own words don't count; case, accents and punctuation are
+//      ignored; it works for Kurdish and Arabic (a tatweel, a joiner or a vowel mark doesn't make a word new).
 //
 // Usage:
-//   node tells.mjs <html file> [--size=WIDTHxHEIGHT] [--json]
+//   node tells.mjs <html file> [--size=WIDTHxHEIGHT] [--brief=<text file>] [--json]
+// --brief: a plain text file (UTF-8) with the words the client gave: names, dates, prices, the lines they wrote.
 // The size defaults to the page's own @page size (an A3 page is about 1123x1587 CSS px), else 1080x1350.
 // Exit 0: nothing found. Exit 1: something found, so it can be a gate. Exit 2: the page can't be loaded.
 // Read each finding as a question for the designer, not a verdict: the page may have a reason.
@@ -26,7 +31,7 @@ const opts = Object.fromEntries(args.filter(a => a.startsWith("--")).map(a => {
 const pos = args.filter(a => !a.startsWith("--"));
 const fail = (msg, code = 2) => { console.error(msg); process.exit(code); };
 
-if (!pos[0]) fail("Usage: node tells.mjs <html file> [--size=WIDTHxHEIGHT] [--json]");
+if (!pos[0]) fail("Usage: node tells.mjs <html file> [--size=WIDTHxHEIGHT] [--brief=<text file>] [--json]");
 if (typeof WebSocket === "undefined") fail("This script needs Node 22 or newer (global WebSocket).");
 if (!fs.existsSync(pos[0])) fail(`I can't find the page: ${pos[0]}. Check the file name and try again.`);
 let forced = null;
@@ -36,6 +41,24 @@ if (opts.size !== undefined) {
   forced = [Number(m[1]), Number(m[2])];
 }
 const target = pathToFileURL(path.resolve(pos[0])).href;
+
+// The client's own words, for --brief. "--brief file" works as well as "--brief=file".
+let briefWords = null;
+if (opts.brief !== undefined) {
+  const file = opts.brief === true ? pos[1] : opts.brief;
+  if (!file) fail("--brief needs the file with the client's words, for example --brief=brief.txt.");
+  if (!fs.existsSync(file)) fail(`I can't find the brief: ${file}. Check the file name and try again.`);
+  briefWords = new Set(wordsOf(fs.readFileSync(file, "utf8")));
+}
+
+// Words without case, accents, punctuation, joiners, tatweel and vowel marks, so a word matches however it
+// is typed ("5pm" and "5 pm" are the same words). Arabic yeh and kaf are folded onto the Kurdish letters, because that is a spelling check's job
+// (rtl_text.py), not a reason to call a word new.
+function wordsOf(text) {
+  return text.normalize("NFD").replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\u0640\ufeff]/g, "").replace(/\p{M}/gu, "")
+    .toLowerCase().replace(/[\u064a\u0649]/g, "\u06cc").replace(/\u0643/g, "\u06a9")
+    .split(/[^\p{L}\p{N}]+|(?<=\p{N})(?=\p{L})|(?<=\p{L})(?=\p{N})/u).filter(Boolean);
+}
 
 function findChrome() {
   if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
@@ -236,7 +259,44 @@ function inspect(cfg) {
       todo: "Raise it to 1.55 to 1.85 for text (1.55 for headings), then look at the dots and marks for collisions.",
     });
   }
-  return { findings, text: cfg.text ? document.body.innerText : undefined };
+
+  // Lines of visible text for --brief: one per block, per <br> and per SVG <text> (Chrome gives each its own block).
+  let lines;
+  if (cfg.lines) {
+    lines = [];
+    const shown = n => {
+      const p = n.parentElement;
+      if (!p || getComputedStyle(p).visibility === "hidden") return false;
+      for (let e = p; e && e !== document.documentElement; e = e.parentElement) {
+        const c = getComputedStyle(e);
+        if (c.display === "none" || Number(c.opacity) < 0.05) return false;
+      }
+      return !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName);
+    };
+    const blockOf = el => {
+      let b = el;
+      while (b && b !== document.body && getComputedStyle(b).display.startsWith("inline")) b = b.parentElement;
+      return b || document.body;
+    };
+    const open = new Map(), order = [];
+    const flush = e => {
+      const t = e.parts.join(" ").replace(/\s+/g, " ").trim();
+      if (t) lines.push({ text: t, where: describe(e.block) });
+      e.parts = [];
+    };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const isBr = n.nodeType === 1;
+      if (isBr && n.tagName !== "BR") continue;
+      const block = blockOf(isBr ? n.parentElement : n.parentElement);
+      if (!isBr && !shown(n)) continue;
+      if (!open.has(block)) { open.set(block, { block, parts: [] }); order.push(block); }
+      const e = open.get(block);
+      if (isBr) flush(e); else e.parts.push(n.nodeValue);
+    }
+    for (const b of order) flush(open.get(b));
+  }
+  return { findings, lines, text: cfg.text ? document.body.innerText : undefined };
 }
 
 function pageSizeFromCss() {
@@ -302,24 +362,50 @@ async function main() {
   await s("Emulation.setDeviceMetricsOverride", { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: false });
   await sleep(300);
   const r = await s("Runtime.evaluate", { returnByValue: true, awaitPromise: true,
-    expression: `(${inspect.toString()})(${JSON.stringify({ text: !!opts["dump-text"] })})` });
+    expression: `(${inspect.toString()})(${JSON.stringify({ text: !!opts["dump-text"], lines: !!briefWords })})` });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || "The check failed inside the page.");
-  const { findings, text } = r.result.value;
+  const { findings, lines, text } = r.result.value;
   await send("Target.closeTarget", { targetId });
+
+  // The client never wrote these: lines with a word that is neither in the brief nor a number.
+  const invented = [];
+  if (briefWords) {
+    const seen = new Map();
+    for (const l of lines) {
+      const all = wordsOf(l.text);
+      const fresh = [...new Set(all.filter(x => !/\p{N}/u.test(x) && !briefWords.has(x)))];
+      if (!fresh.length) continue;
+      const key = all.join(" ");
+      if (seen.has(key)) { seen.get(key).count++; continue; }
+      const f = {
+        kind: "text-not-in-brief", confidence: "likely", where: l.where, text: l.text, words: fresh, count: 1,
+        message: `This text is not in the brief (new words: ${fresh.join(", ")}).`,
+        todo: "Ask the client if they want it. If not, take it out. If yes, put it on the \"Text to check\" list in DESIGN.md.",
+      };
+      seen.set(key, f);
+      invented.push(f);
+    }
+    findings.push(...invented);
+  }
 
   const sizeText = `${size[0]}x${size[1]}`;
   if (opts.json) {
     console.log(JSON.stringify({ file: pos[0], size: sizeText, findings, ...(text !== undefined ? { text } : {}) }, null, 2));
   } else if (!findings.length) {
-    console.log(`Checked ${pos[0]} at ${sizeText}: nothing found. (This only checks repeated boxes, button shapes and Kurdish line height; the look score still needs your eyes.)`);
+    console.log(`Checked ${pos[0]} at ${sizeText}: nothing found. (This only checks repeated boxes, button shapes and Kurdish line height${briefWords ? ", and that every line of text is in the brief" : ""}; the look score still needs your eyes.)`);
   } else {
     console.log(`Checked ${pos[0]} at ${sizeText}: ${findings.length} thing${findings.length === 1 ? "" : "s"} to look at. Read them as questions, not verdicts.\n`);
-    findings.forEach((f, i) => {
+    findings.filter(f => f.kind !== "text-not-in-brief").forEach((f, i) => {
       console.log(`${i + 1}. [${f.kind}] (${f.confidence}) ${f.where}`);
       console.log(`   ${f.message}`);
       if (f.examples) console.log(`   e.g. ${f.examples.join("; ")}`);
       console.log(`   What to do: ${f.todo}\n`);
     });
+    if (invented.length) {
+      console.log("Text the brief doesn't have: check each line with the client\n");
+      for (const f of invented) console.log(`  - ${f.text}${f.count > 1 ? `  (x${f.count})` : ""}\n      new words: ${f.words.join(", ")}`);
+      console.log(`\n   What to do: ${invented[0].todo}\n`);
+    }
   }
   process.exitCode = findings.length ? 1 : 0;
 }
