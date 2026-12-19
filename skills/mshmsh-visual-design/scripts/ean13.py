@@ -17,14 +17,21 @@ Options:
     --out FILE     write the SVG here (default: ean13-<number>.svg)
     --no-text      leave out the human-readable digits (only if the pack prints them elsewhere)
     --font NAME    font for the digits (default: OCR-B with monospace fallbacks)
-    --bar COLOUR   bar colour (default #000000). Dark colours only; red, orange and yellow don't scan.
+    --bar COLOUR   bar colour (default #000000). Dark colours only: black, dark blue, dark green, dark
+                   brown. Red, orange and yellow bars are refused (the scanner reads with red light).
+    --ground WHAT  what is behind the bars: white (a white box, the default), none (no box: the bars sit
+                   straight on the pack colour) or a colour like #E85D04 (that colour is drawn). Dark
+                   bars read on a white, yellow, orange or red ground; a dark ground is refused.
+    --bar-height MM  bar height in mm. Never below GS1's minimum for the size (22.86 mm at 100%).
+    --label WxH    the label's size in mm: refuses if the symbol does not fit, and says what would.
     --check        verify and print sizes only
 
 Sizes follow the GS1 General Specifications: at 100% the symbol is 37.29 mm wide including the
-quiet zones (11 modules left, 7 right), bars are 22.85 mm tall, guard bars 1.65 mm longer, and the
-whole symbol with digits is 25.93 mm tall. Everything scales with --mag. Bars are drawn at nominal
-width: ask the printer whether they want bar width reduction for their press, and test-scan the
-printed proof.
+quiet zones (11 modules left, 7 right), bars are 22.86 mm tall (GS1 fails a shorter bar: 18.29 mm at
+80%, 27.43 mm at 120%, 45.72 mm at 200%), guard bars 1.65 mm longer, and the whole symbol with digits
+is 25.93 mm tall. Everything scales with --mag. Bars are drawn at nominal width: ask the printer
+whether they want bar width reduction for their press, and test-scan the printed proof.
+Source of the sizes: GS1 Canada, EAN/UPC Symbol Reference, gs1ca.org (see packaging.md section 7).
 """
 import argparse
 import re
@@ -41,7 +48,7 @@ PARITY = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG",
 
 MODULE_MM = 0.33          # X-dimension at 100%
 QZ_LEFT, QZ_RIGHT = 11, 7  # quiet zones in modules
-BAR_MM = 22.85            # normal bar height at 100%
+BAR_MM = 22.86            # bar height at 100%: also GS1's minimum (a shorter bar fails as "truncation")
 GUARD_EXTRA_MM = 1.65     # guard bars extend 5 modules further down
 TOTAL_H_MM = 25.93        # whole symbol with digits at 100%
 DIGIT_MM = 2.75           # digit height at 100% (GS1 recommends OCR-B)
@@ -70,6 +77,22 @@ def guard_positions():
     return set(range(0, 3)) | set(range(45, 50)) | set(range(92, 95))
 
 
+def min_bar_mm(mag):
+    """GS1's smallest allowed bar height at this magnification, in mm (18.29 at 80%, 22.86 at 100%)."""
+    return round(BAR_MM * mag / 100.0 + 1e-9, 2)
+
+
+def symbol_mm(mag, text=True):
+    """Width and height in mm of the whole symbol (quiet zones and digits included) at this magnification."""
+    s = mag / 100.0
+    return (QZ_LEFT + 95 + QZ_RIGHT) * MODULE_MM * s, (TOTAL_H_MM if text else BAR_MM + GUARD_EXTRA_MM) * s
+
+
+def red_of(colour):
+    m = re.fullmatch(r"#?([0-9a-fA-F]{6})", colour.strip())
+    return int(m.group(1)[0:2], 16) if m else None
+
+
 def looks_unscannable(colour):
     m = re.fullmatch(r"#?([0-9a-fA-F]{6})", colour.strip())
     if not m:
@@ -80,13 +103,16 @@ def looks_unscannable(colour):
     return lum > 110 or reddish
 
 
-def build_svg(code, mag, text=True, font=None, bar="#000000"):
+def build_svg(code, mag, text=True, font=None, bar="#000000", ground="#FFFFFF", bar_height=None):
     s = mag / 100.0
     x = MODULE_MM * s
     width = (QZ_LEFT + 95 + QZ_RIGHT) * x
     height = (TOTAL_H_MM if text else BAR_MM + GUARD_EXTRA_MM) * s
     bar_h = BAR_MM * s
-    guard_h = (BAR_MM + GUARD_EXTRA_MM) * s
+    if bar_height and bar_height > bar_h:            # taller bars are fine, shorter ones never get here
+        height += bar_height - bar_h
+        bar_h = bar_height
+    guard_h = bar_h + GUARD_EXTRA_MM * s
     bits = modules(code)
     guards = guard_positions()
 
@@ -109,9 +135,10 @@ def build_svg(code, mag, text=True, font=None, bar="#000000"):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.3f}mm" height="{height:.3f}mm" '
         f'viewBox="0 0 {width:.4f} {height:.4f}" shape-rendering="crispEdges">',
         f'<title>EAN-13 {code} at {mag:g}%</title>',
-        f'<rect width="{width:.4f}" height="{height:.4f}" fill="#FFFFFF"/>',
-        f'<g fill="{bar}">' + "".join(rects) + "</g>",
     ]
+    if ground:                                       # None: no box, the bars sit straight on the pack colour
+        parts.append(f'<rect width="{width:.4f}" height="{height:.4f}" fill="{ground}"/>')
+    parts.append(f'<g fill="{bar}">' + "".join(rects) + "</g>")
     if text:
         fam = font or "OCR-B, 'OCR B', 'OCR-B 10 BT', 'Courier New', monospace"
         size = DIGIT_MM * s / 0.72          # cap height of OCR-like faces is about 0.72 em
@@ -138,6 +165,9 @@ def main():
     ap.add_argument("--no-text", action="store_true")
     ap.add_argument("--font")
     ap.add_argument("--bar", default="#000000")
+    ap.add_argument("--ground", default="white", help="white (default), none, or a colour like #E85D04")
+    ap.add_argument("--bar-height", metavar="MM", help="bar height in mm (never below GS1's minimum)")
+    ap.add_argument("--label", metavar="WxH", help="the label size in mm, like 40x30")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     try:
@@ -170,18 +200,84 @@ def main():
     if a.mag < 100:
         print(f"Warning: {a.mag:g}% leaves little print tolerance; use 100% if the pack has room.")
     if looks_unscannable(a.bar):
-        print(f"Warning: bar colour {a.bar} is too light or too red to scan reliably. Use black or a dark colour.")
+        print(f"The bars can't be {a.bar}: the scanner reads with red light, so red, orange and yellow bars (and "
+              f"any light colour) disappear. Use black, or a dark blue, green or brown.", file=sys.stderr)
+        sys.exit(2)
 
-    svg, w, h = build_svg(code, a.mag, text=not a.no_text, font=a.font, bar=a.bar)
+    need = min_bar_mm(a.mag)
+    bar_height = None
+    if a.bar_height is not None:
+        try:
+            bar_height = float(a.bar_height)
+        except ValueError:
+            print(f"--bar-height must be a number of millimetres, like 22.86 (you wrote '{a.bar_height}').", file=sys.stderr)
+            sys.exit(2)
+        if bar_height < need:
+            print(f"Bars {bar_height:g} mm tall are too short: GS1 fails a barcode whose bars are shorter than "
+                  f"{need:.2f} mm at {a.mag:g}%. Make the bars at least {need:.2f} mm tall, or leave --bar-height out "
+                  f"and the script draws them at the right height.", file=sys.stderr)
+            sys.exit(2)
+
+    w, h = symbol_mm(a.mag, text=not a.no_text)
+    if bar_height and bar_height > need:
+        h += bar_height - BAR_MM * a.mag / 100.0
+    if a.label:
+        m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*", a.label)
+        if not m or float(m.group(1)) <= 0 or float(m.group(2)) <= 0:
+            print(f"--label must be the label size in millimetres, like 40x30 (you wrote '{a.label}').", file=sys.stderr)
+            sys.exit(2)
+        lw, lh = float(m.group(1)), float(m.group(2))
+        if w > lw + 1e-9 or h > lh + 1e-9:
+            w1, h1 = symbol_mm(100, text=not a.no_text)
+            top = int(min(lw / w1, lh / h1) * 100 + 1e-9)
+            w80, h80 = symbol_mm(80, text=not a.no_text)
+            msg = (f"The label is too small for this barcode at {a.mag:g}%: the symbol needs {w:.2f} x {h:.2f} mm "
+                   f"(quiet zones and digits included) and the label is {lw:g} x {lh:g} mm. ")
+            if top >= 80:
+                msg += f"It fits at {top}%: use --mag {top}."
+            else:
+                msg += (f"Even at 80% it needs {w80:.2f} x {h80:.2f} mm. Don't shorten the bars (GS1 fails them as too "
+                        f"short): put the barcode on another, bigger pack face, or use a bigger label.")
+            print(msg, file=sys.stderr)
+            sys.exit(2)
+        print(f"The label ({lw:g} x {lh:g} mm) fits the barcode at {a.mag:g}% ({w:.2f} x {h:.2f} mm).")
+
+    ground = a.ground.strip()
+    ground_fill = "#FFFFFF"
+    if ground.lower() == "none":
+        ground_fill = None
+        print("Bars straight on the pack colour: keep that ground one flat colour (no photo, pattern or gradient) "
+              "under the bars and the quiet zones, and test-scan the printed proof.")
+    elif ground.lower() != "white":
+        gr, br = red_of(ground), red_of(a.bar)
+        if gr is None:
+            print(f"--ground must be white, none or a colour like #E85D04 (you wrote '{a.ground}').", file=sys.stderr)
+            sys.exit(2)
+        gap = gr - (br if br is not None else 0)
+        if gap < 100:
+            print(f"The bars can't be read on a {ground} ground: the scanner sees both as dark (its red light "
+                  f"is not reflected back). Bars read on a white, yellow, orange or red ground; use one of those, "
+                  f"or a lighter ground.", file=sys.stderr)
+            sys.exit(2)
+        if gap < 150:
+            print(f"Warning: a {ground} ground is only a little lighter than the bars to a scanner. "
+                  f"Test-scan the printed proof before the run.")
+        ground_fill = "#" + ground.lstrip("#").upper()
+        print(f"Bars on a {ground_fill} ground: the box behind them is drawn in that colour. "
+              f"Keep it flat, with no pattern or photo.")
+
+    svg, w, h = build_svg(code, a.mag, text=not a.no_text, font=a.font, bar=a.bar, ground=ground_fill,
+                          bar_height=bar_height)
     x = MODULE_MM * a.mag / 100
     print(f"Size at {a.mag:g}%: {w:.2f} x {h:.2f} mm (module {x:.3f} mm), quiet zones "
-          f"{QZ_LEFT * x:.2f} mm left / {QZ_RIGHT * x:.2f} mm right, bar height {BAR_MM * a.mag / 100:.2f} mm.")
+          f"{QZ_LEFT * x:.2f} mm left / {QZ_RIGHT * x:.2f} mm right, bar height "
+          f"{max(bar_height or 0, BAR_MM * a.mag / 100):.2f} mm (GS1 needs at least {need:.2f} mm).")
     if a.check:
         return
     out = a.out or f"ean13-{code}.svg"
     with open(out, "w", encoding="utf-8") as f:
         f.write(svg)
-    print(f"Wrote {out}. Place it at 100% scale (never stretch it), keep the white quiet zones clear, "
+    print(f"Wrote {out}. Place it at 100% scale (never stretch it), keep the quiet zones clear, "
           f"print it in one solid dark ink, and test-scan the printed proof.")
 
 
