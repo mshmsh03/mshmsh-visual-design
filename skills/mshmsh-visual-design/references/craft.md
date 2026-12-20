@@ -59,7 +59,9 @@ A price list is Read even when its brand is loud: the brand lives in precise det
 
 **Proportions:** ground 70 to 90%. **One accent**, on the action and at most one other recurring thing, small (around 5 to 10% of the piece). Never small accent-coloured text (yellow on white fails), never an accent that looks like a warning.
 
-**Contrast** (compute with `scripts/contrast.py`): body text 4.5:1, large text 3:1, icons and fine lines 3:1. Measure on the real background, including images and scrims. On paper, check the printed proof too: ink on uncoated stock loses contrast.
+**Contrast** (compute with `scripts/contrast.py`): body text 4.5:1, large text 3:1, icons and fine lines 3:1. Measure on the real background, including images and scrims. On paper, check the printed proof too: ink on uncoated stock loses contrast. When a pair fails, run `scripts/palette.py pair <colour> --on <ground>`: it gives the nearest colour of the same hue that passes, darker and lighter, instead of a guess by eye.
+
+**Steps of one colour** (tints and shades, a light and a dark version): run `scripts/palette.py ramp <colour>` for 11 even steps at the same hue. Lightening or darkening a saturated colour in RGB shifts its hue and clips a channel; the ramp lowers the chroma instead and says which steps it lowered.
 
 **Dark grounds are designed, not inverted:** a tinted deep ground (e.g. a warm black made from the brand colour with its saturation nearly off, like #16120F), panels a step lighter, softer light text, brand colour on the frame, no glow. A brand brown as the ground with darker brown panels looked "muddy".
 

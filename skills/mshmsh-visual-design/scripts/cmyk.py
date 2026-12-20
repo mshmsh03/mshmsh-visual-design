@@ -27,11 +27,16 @@ THE MODEL (small on purpose; the numbers are an ESTIMATE, the printer's proof de
   the paper), CIELAB. The shift shown is CIEDE2000 between the screen colour and the printed estimate.
   Press data source (public): https://registry.color.org/printing-conditions/pc1
 
-PAPER: coated is the default. `--paper uncoated` keeps the same inks and changes only what the research gives for
-  PSO Uncoated v3 (FOGRA52, ICC printing condition 5): tone value increase 22% (coated: 16%), total ink 300%, black at
-  most 96%. Source: https://registry.color.org/profile-registry/PSOuncoated_v3_FOGRA52. The model cannot show the
-  paper's own duller solid colours (no numbers for them), so the report says uncoated prints duller and darker and to
-  expect a little more shift than it shows. The 300% total-ink limit is also used for coated paper.
+PAPER: coated is the default. `--paper uncoated` uses the ISO 12647-2 aims for printing condition 5 (wood-free
+  uncoated; https://registry.color.org/printing-conditions/pc5): its own paper colour 95/1/-4 and duller solids (C 60/-25/-44,
+  M 55/60/-2, Y 89/-3/76, K 33/1/1, and the overprints), tone value increase 22% (coated: 16%), total ink 300%, black at
+  most 96% (PSO Uncoated v3, FOGRA52: https://registry.color.org/profile-registry/PSOuncoated_v3_FOGRA52). The 300% total-ink
+  limit is also used for coated paper.
+
+HOW FAR OFF IT IS (measured, tests/checks/press_fogra.py): 85 CMYK patches (primaries, overprints, grey and tint ramps, rich
+  black, 50 mixed) against the ECI PSO Coated v3 (FOGRA51) and PSO Uncoated v3 (FOGRA52) profiles, as CIEDE2000: coated median 1.7,
+  95th percentile 4.6; uncoated median 2.5, 95th percentile 5.1. The primaries are within 1 (coated) and 3 (uncoated); a rich
+  black is 2 (coated) and 4 (uncoated). Mixes heavy in black and magenta are the worst, up to about 6.
 
 WHAT IT IS NOT: a printer's profile. It does not use ICC profiles, soft-proof images, match spot colours
 or Pantone, convert photos (raster images), or do trapping and overprint. Python 3.8+, standard library only.
@@ -129,33 +134,37 @@ def de2000(l1, l2):
 # Press model (forward: CMYK -> colour)
 # ------------------------------------------------------------------------------------------------
 YN = 2.0                       # Yule-Nielsen n
-_PAPER = lab_to_rel_xyz_d50(95, 1, -6)
 
 
-def _solid(lab):
-    x = lab_to_rel_xyz_d50(*lab)
-    return tuple((x[i] / _PAPER[i]) ** (1 / YN) for i in range(3))   # relative to paper, already at power 1/n
+def _solid(lab, paper):
+    x, w = lab_to_rel_xyz_d50(*lab), lab_to_rel_xyz_d50(*paper)
+    return tuple((x[i] / w[i]) ** (1 / YN) for i in range(3))   # relative to paper, already at power 1/n
 
 
-# order: paper, C, M, Y, MY (red), CY (green), CM (blue), CMY
-_P = [(1.0, 1.0, 1.0), _solid((56, -35, -53)), _solid((48, 75, -5)), _solid((89, -4, 92)),
-      _solid((48, 69, 46)), _solid((49, -66, 24)), _solid((25, 21, -47)), _solid((23, 0, -1))]
-_K = _solid((16, 0, 0))
-GAIN = (0.065, 0.065, 0.03)    # dot-gain curve strength for C, M, Y: 50% tint ~ 16% gain with n = 2 (K needs none)
-KMAX = 1.0                     # the most black ink the paper takes
-TAC = 300                      # the most total ink (percent) the paper takes
-# Per paper: the gain curve (fitted so a 50% tint gains 16% coated, 22% uncoated, by Murray-Davies on the dominant
-# channel), the black limit and the total ink limit. The uncoated figures are PSO Uncoated v3 (see PAPER above).
-PAPERS = {"coated": {"gain": (0.065, 0.065, 0.03), "kmax": 1.0, "tac": 300},
-          "uncoated": {"gain": (0.13, 0.13, 0.095), "kmax": 0.96, "tac": 300}}
-_paper = "coated"
+# Per paper: the paper colour and the ink aims (CIELAB D50, ISO 12647-2, public registry), the gain curve (fitted so a
+# 50% tint gains 16% coated, 22% uncoated, by Murray-Davies on the dominant channel), the black limit and the total ink
+# limit. Solids are C, M, Y, M+Y (red), C+Y (green), C+M (blue), C+M+Y, then K. Coated is printing condition 1
+# (https://registry.color.org/printing-conditions/pc1), uncoated is printing condition 5 (.../pc5).
+PAPERS = {"coated": {"gain": (0.065, 0.065, 0.03), "kmax": 1.0, "tac": 300, "paper": (95, 1, -6),
+                     "solids": ((56, -35, -53), (48, 75, -5), (89, -4, 92), (48, 69, 46), (49, -66, 24), (25, 21, -47),
+                                (23, 0, -1)), "black": (16, 0, 0)},
+          "uncoated": {"gain": (0.13, 0.13, 0.095), "kmax": 0.96, "tac": 300, "paper": (95, 1, -4),
+                       "solids": ((60, -25, -44), (55, 60, -2), (89, -3, 76), (53, 56, 27), (53, -43, 14), (39, 9, -30),
+                                  (35, 0, -3)), "black": (33, 1, 1)}}
+GAIN = KMAX = TAC = _paper = _P = _K = _PAPER = None
 
 
 def use_paper(name):
     """Switch the model to a paper; the colour cache is per paper."""
-    global GAIN, KMAX, TAC, _paper
+    global GAIN, KMAX, TAC, _paper, _P, _K, _PAPER
     p = PAPERS[name]
     GAIN, KMAX, TAC, _paper = p["gain"], p["kmax"], p["tac"], name
+    _P = [(1.0, 1.0, 1.0)] + [_solid(lab, p["paper"]) for lab in p["solids"]]   # paper, C, M, Y, MY, CY, CM, CMY
+    _K = _solid(p["black"], p["paper"])
+    _PAPER = lab_to_rel_xyz_d50(*p["paper"])
+
+
+use_paper("coated")
 
 
 def tone_gain_at_50(name):
@@ -332,8 +341,8 @@ CMYK_IN = re.compile(r"cmyk:\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d
 PAPER_LINE = {
     "coated": "Paper: coated paper (premium coated, the usual press model). For uncoated stock add --paper uncoated.",
     "uncoated": ("Paper: uncoated. Uncoated prints duller and darker than coated. The model counts what PSO Uncoated v3 gives "
-                 "(dot gain 22%, total ink at most 300%, black at most 96%) but not the paper's own duller solid colours, so "
-                 "expect a little more shift than these numbers show."),
+                 "(its duller solid colours, dot gain 22%, total ink at most 300%, black at most 96%); measured against the press "
+                 "profile, the estimate is a median 2.5 units (CIEDE2000) away."),
 }
 
 

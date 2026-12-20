@@ -10,3 +10,7 @@ out/
 
 .DS_Store
 Thumbs.db
+
+# Press profiles: ECI licence forbids redistribution; tests/fixtures/press/fetch.py downloads them
+tests/fixtures/press/*.icc
+tests/fixtures/press/*.zip
