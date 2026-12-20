@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4.1 (2026-12-20)
+
+`cmyk.py`'s press model, measured for the first time against the presses it models. New check `tests/checks/press_fogra.py` compares its predicted colour with ECI's PSO Coated v3 (FOGRA51) and PSO Uncoated v3 (FOGRA52) profiles on 85 CMYK patches (the primaries, overprints, grey and tint ramps, the rich black, 50 mixed), as CIEDE2000. It reads the profile's colorimetric table itself, in plain Python, and skips with a plain message when the profiles are missing: ECI's licence forbids redistributing them, so `tests/fixtures/press/fetch.py` downloads them and `SOURCES.md` there names each address and the licence.
+
+- Coated: already close. Median 1.7, 95th percentile 4.6, every primary within 0.5, the rich black 2.0. No change to the coated model; the check guards it from now on (median at most 3, no primary or rich black above 5).
+- Uncoated was far off: median 8.2, the K solid 10.7, the rich black 10.1. The model changed only the dot gain for uncoated paper and kept the coated inks. It now has its own paper colour and duller solids (the ISO 12647-2 aims for printing condition 5 from the ICC registry). Now: median 2.5, 95th percentile 5.1, primaries within 3.0, rich black 4.0. `use_paper` sets the paper colour and solids with the gain, black limit and ink limit.
+- The check also tests `de2000` against Sharma, Wu and Dalal's published test pairs, and that the numbers in `print.md` and `cmyk.py`'s header are the measured ones. `print.md` and the header say plainly how far the model is from FOGRA51 and FOGRA52; the old "expect a little more shift than it shows" for uncoated is gone.
+- Failing first: uncoated median 8.22 against the limit 3, and C, M, K and the rich black above 5. 21 wrong versions planted in the model, the reader and the check; all 21 caught.
+
 ## 3.4.0 (2026-12-19)
 
 A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (145 in all; 19 of them in `scan_check.py`).

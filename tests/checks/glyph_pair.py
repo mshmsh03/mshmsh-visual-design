@@ -92,8 +92,8 @@ def run(ctx):
     skill = (ctx.sd / "SKILL.md").read_text(encoding="utf-8")
     line = next((l for l in skill.splitlines() if "`scripts/glyph_check.py" in l), "")
     ctx.step("SKILL.md's glyph_check.py line names --pair", "--pair" in line, line)
-    newest = (ctx.root / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ")[1]
-    ctx.step("the newest changelog entry tells about --pair and the measured spread", "--pair" in newest and "Naskh" in newest)
+    newest = (ctx.root / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## 3.4.0")[1].split("\n## ")[0]
+    ctx.step("the 3.4.0 changelog entry tells about --pair and the measured spread", "--pair" in newest and "Naskh" in newest)
     guide = (ctx.sd / "references" / "rtl-kurdish-arabic.md").read_text(encoding="utf-8")
     ctx.step("rtl-kurdish-arabic.md points to --pair and gives the measured spread by face (Kufi about 1.05, Naskh about 1.5 to match the bodies)",
              "--pair" in guide and "1.05" in guide and "Naskh" in guide and "2026-12-19" in guide, "")
