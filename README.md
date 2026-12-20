@@ -95,6 +95,7 @@ Google's "Arabic" label doesn't mean a font can write Kurdish. Thirty-five Arabi
 | `skills/mshmsh-visual-design/scripts/glyph_check.py` | Finds characters a font can't draw (boxes), and with `--joins` letters that are in the font but don't join |
 | `skills/mshmsh-visual-design/scripts/rtl_text.py` | Finds Persian digits, mixed digit systems, ASCII punctuation, tatweel and Arabic yeh and kaf in Kurdish or Arabic text |
 | `skills/mshmsh-visual-design/scripts/contrast.py` | WCAG contrast ratios |
+| `skills/mshmsh-visual-design/scripts/palette.py` | Even OKLCH steps of one colour (`ramp`: 11 steps, 50 to 950, chroma lowered instead of clipped) and the nearest colour of the same hue that reaches 4.5:1 and 3:1 on a ground (`pair`) |
 | `skills/mshmsh-visual-design/scripts/shoot.mjs` | Renders an HTML or SVG piece to PNG at any size, right-to-left, and to PDF for print |
 | `skills/mshmsh-visual-design/scripts/deal.py` | Deals five design directions at random, each from a different family (print, identities, packs, illustration, graphic pieces), so options aren't the usual default |
 | `skills/mshmsh-visual-design/scripts/recommend.py` | Marks the option a comparison page recommends by a fixed rule: something only this client has, passes its tests, looks like nothing known |

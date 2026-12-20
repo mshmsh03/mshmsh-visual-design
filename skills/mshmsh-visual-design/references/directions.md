@@ -113,6 +113,7 @@ When the person uses a word, map it to axes rather than guessing a look:
 - **The first palette that comes to mind is spent.** It is the category default. Use it only if the brand demands it.
 - From the client's brand: keep their exact colours, and vary proportion and role instead (brand colour as the ground vs as the frame vs only on the action).
 - Compute every contrast pair with `scripts/contrast.py` before it goes in a preview.
+- Once a palette has its strong colour, run `scripts/palette.py ramp <colour>` to get the deeper accent, the tint for panels and the ink as steps of that same colour, not picked by eye. For a pair that fails, `scripts/palette.py pair <colour> --on <ground>` names the nearest passing colour.
 
 ## 8. Type options (Latin and Kurdish together)
 

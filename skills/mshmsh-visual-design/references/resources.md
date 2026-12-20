@@ -39,6 +39,7 @@ Everything here is free to use, or has a real free tier, as checked in November 
 ## 3. Colour
 
 - `scripts/contrast.py` in this skill for every text and background pair.
+- `scripts/palette.py` in this skill for even OKLCH steps of one colour (`ramp`) and the nearest passing colour on a ground (`pair`).
 - Coolors and Adobe Color for exploring palettes; oklch.com for building even OKLCH ramps.
 - Pantone values come from the printer's swatch book or Pantone's own tools; screen previews of Pantone colours are approximate.
 

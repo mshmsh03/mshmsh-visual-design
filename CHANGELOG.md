@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.5.0 (2026-12-20)
+
+Colour steps that hold their hue:
+- New `scripts/palette.py` (standard library only; the OKLab maths are Björn Ottosson's published ones, the same CSS and colorjs.io use). `palette.py ramp "#C2410C"` gives 11 steps (50 to 950), even in OKLCH lightness at the colour's hue, with hex, OKLCH and the WCAG contrast of each step on white and on black (the ratios come from `contrast.py`, imported, not copied). A step that does not fit on an sRGB screen gets a lower chroma until it fits, so no channel is clipped and the hue does not drift; the ramp names the steps it lowered (bright colours such as #0000FF fit at one lightness only, so every other step is lowered). `palette.py pair "#C2410C" --on "#FFF8F0"` gives the nearest colour of the same hue that reaches 4.5:1 and 3:1 on that ground, darker and lighter, or says that none exists in that direction or that the colour passes as it is. `--json` on both. A bad colour gets a one-line error and exit 2, not a traceback.
+- `craft.md`, `directions.md`, `choices.md`, `identity.md`, `resources.md`, `SKILL.md` and the README say when to run it: `ramp` when building tints, shades or a dark version of a colour, `pair` when a contrast check fails.
+- New check `tests/checks/palette.py`: the OKLab conversion against Ottosson's four published XYZ values and the sRGB white, black, red, green and blue to 3 decimals; ramps of a deep orange, a bright orange and #0000FF with no clipped channel, hue within 2 degrees at every step not lowered, lightness falling evenly, and every contrast figure re-measured; `pair` colours re-measured and checked to be the nearest that pass; bad input; the docs.
+- `docs_night.py` and `glyph_pair.py` now read the 3.4.0 entry by its heading instead of "the newest entry", so a newer entry does not break them.
+
 ## 3.4.0 (2026-12-19)
 
 A research round on graphic design (primary sources: GS1, W3C, r12a, CLDR, the platforms' own help pages, print standards) found where the skill's print files, barcodes, Kurdish text and fonts, logos, directions and social sizes were wrong or unchecked. Each change below has checks that failed before it, and wrong versions planted on purpose that the checks caught (145 in all; 19 of them in `scan_check.py`).

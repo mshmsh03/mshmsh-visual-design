@@ -65,7 +65,7 @@ Layout sketch:
 └─────────────────────────────────────────┘
 ```
 
-Palette with contrast (compute the ratios with `scripts/contrast.py`; never guess them):
+Palette with contrast (compute the ratios with `scripts/contrast.py`; never guess them. If a pair fails, `scripts/palette.py pair <colour> --on <ground>` gives the nearest colour that passes):
 ```
 ground   #16120F
 panel    #221B16

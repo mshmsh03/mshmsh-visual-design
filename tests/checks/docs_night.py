@@ -12,7 +12,7 @@ def line(text, needle):
 def run(ctx):
     skill = (ctx.sd / "SKILL.md").read_text(encoding="utf-8")
     readme = (ctx.root / "README.md").read_text(encoding="utf-8")
-    newest = (ctx.root / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ")[1]
+    newest = next(e for e in (ctx.root / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ") if e.startswith("3.4.0 "))
     cat = (ctx.sd / "references" / "catalogs.md").read_text(encoding="utf-8")
 
     gl = line(skill, "`scripts/glyph_check.py")
