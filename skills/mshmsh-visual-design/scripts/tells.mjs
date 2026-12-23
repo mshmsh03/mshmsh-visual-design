@@ -93,14 +93,15 @@ proc.on("exit", (code, signal) => { if (code !== 0) closed = signal ? `stopped b
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// The browser's helpers use files in its folder for up to a few seconds after it closes, and Windows can't
-// delete a file in use. rmSync gives up at once there, also with maxRetries, so try until the folder is gone.
+// The browser's helpers use files in its folder a while longer, and Windows can't delete a file in use: under a
+// second as a rule, 19 s with eight browsers side by side. rmSync gives up at once there, also with maxRetries,
+// and can return without an error while the folder is still there, so try until it is gone.
 async function deleteProfile() {
-  const until = Date.now() + 10000;
+  const until = Date.now() + 60000;
   for (;;) {
-    try { return fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {
-      if (Date.now() > until) return console.error(`Could not delete the browser's folder ${profile} (${e.code}).`);
-    }
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+    if (!fs.existsSync(profile)) return;
+    if (Date.now() > until) return console.error(`Could not delete the browser's folder ${profile}: something still uses it.`);
     await sleep(100);
   }
 }

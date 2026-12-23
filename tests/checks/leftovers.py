@@ -1,13 +1,14 @@
 """shoot.mjs and tells.mjs leave nothing in the temp folder. Two things used to stay there on Windows, a few
 MB at a time and thousands of times on a computer that designs a lot: the browser's own folder, because its
-helper programs use it for up to a few seconds after it closes and Windows can't delete a folder in use, and
-what the browser downloads for itself, which it puts straight in Temp."""
+helper programs use it a while longer (19 s on a busy laptop) and Windows can't delete a folder in use, and what
+the browser downloads for itself, which it puts straight in Temp."""
 import os
 import pathlib
 import shutil
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 SCRIPTS = ("shoot.mjs", "tells.mjs")
 
@@ -29,7 +30,8 @@ def run(ctx):
         return
     page = ctx.out / "leftovers.html"
     page.write_text("<!doctype html><title>Left</title><body style='background:#c33'><h1>Left</h1>", encoding="utf-8")
-    for script in SCRIPTS:
+
+    def left_by(script):
         temp = pathlib.Path(tempfile.mkdtemp())
         args = [page, "left-shots", "--sizes=400x300", "--wait=0"] if script == "shoot.mjs" else [page]
         p = subprocess.Popen([ctx.node, str(ctx.sd / "scripts" / script), *map(str, args)], cwd=ctx.out,
@@ -42,14 +44,17 @@ def run(ctx):
             busy = ready.parent / "zz-busy"
             busy.mkdir()
             holder = subprocess.Popen([ctx.node, "-e", "setTimeout(() => {}, 120000)"], cwd=busy)
-            # The first try to delete takes the rest away and stops at the part in use. Let go a second later.
+            # The first try to delete takes the rest away and stops at the part in use. Let go 12 s later.
             wait_for(lambda: not ready.exists() or p.poll() is not None)
-            time.sleep(1)
+            time.sleep(12)
             holder.kill()
             holder.wait()
         said = p.communicate(timeout=90)[0]
         # Off Windows the browser keeps its own temporary files in /tmp, which the system empties.
         left = sorted(f.name for f in temp.iterdir() if os.name == "nt" or f.name.startswith("dx-"))
         shutil.rmtree(temp, ignore_errors=True)
-        ctx.step(f"{script} leaves nothing in the temp folder, also when a program still used it as the browser closed",
-                 holder is not None and p.returncode == 0 and not left, f"left in the temp folder: {left}\n{said}")
+        return holder is not None and p.returncode == 0 and not left, f"left in the temp folder: {left}\n{said}"
+
+    with ThreadPoolExecutor() as pool:
+        for script, (ok, detail) in zip(SCRIPTS, pool.map(left_by, SCRIPTS)):
+            ctx.step(f"{script} leaves nothing in the temp folder, also when a program still used it as the browser closed", ok, detail)
