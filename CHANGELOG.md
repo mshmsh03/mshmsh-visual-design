@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.1 (2026-12-23)
+
+`shoot.mjs` and `tells.mjs` leave nothing in the temp folder any more. On one Windows laptop 1,890 of their folders had piled up, 3.7 GB.
+- The browser's helper programs use its folder a while longer than the browser: under a second as a rule, 19 s with eight browsers side by side. Windows can't delete a folder in use. Both scripts tried once and hid the error; now they try until it is gone, for up to a minute, and say so when it still can't go.
+- Chrome also puts parts it downloads for itself straight in Temp, and leaves them there when it closes early. It now gets its own folder as its temp folder, so they go with it.
+- New check `tests/checks/leftovers.py`: both scripts run with an empty temp folder while another program uses the browser's folder for 12 s. It fails on the old scripts.
+
 ## 3.5.0 (2026-12-20)
 
 Colour steps that hold their hue:

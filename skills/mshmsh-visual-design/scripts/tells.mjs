@@ -79,17 +79,32 @@ const chrome = findChrome();
 if (!chrome) fail("Chrome or Edge not found. Set CHROME_PATH to the browser's file and try again.");
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "dx-tells-"));
+// On Windows the browser also downloads parts of its own straight into Temp and leaves them there when it
+// closes early. TEMP and TMP send them to its folder, which is deleted at the end.
 const proc = spawn(chrome, [
   "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
   "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars", "--mute-audio",
   "--disable-extensions", "about:blank",
-], { stdio: "ignore" });
+], { stdio: "ignore", env: { ...process.env, TEMP: profile, TMP: profile } });
 // A browser that closes with an error before it is ready (a wrong CHROME_PATH, a missing library) is
 // reported at once. Exit code 0 is a launcher handing over to the browser, so the wait goes on.
 let closed = null;
 proc.on("exit", (code, signal) => { if (code !== 0) closed = signal ? `stopped by ${signal}` : `exit code ${code}`; });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// The browser's helpers use files in its folder a while longer, and Windows can't delete a file in use: under a
+// second as a rule, 19 s with eight browsers side by side. rmSync gives up at once there, also with maxRetries,
+// and can return without an error while the folder is still there, so try until it is gone.
+async function deleteProfile() {
+  const until = Date.now() + 60000;
+  for (;;) {
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+    if (!fs.existsSync(profile)) return;
+    if (Date.now() > until) return console.error(`Could not delete the browser's folder ${profile}: something still uses it.`);
+    await sleep(100);
+  }
+}
 async function devtoolsUrl() {
   const file = path.join(profile, "DevToolsActivePort");
   // A cold start on GitHub's machine once took longer than 15 s, so wait up to 60.
@@ -417,6 +432,6 @@ main()
     try { ws && ws.close(); } catch {}
     await sleep(300);
     try { proc.kill(); } catch {}
-    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+    await deleteProfile();
     setTimeout(() => process.exit(process.exitCode || 0), 200);
   });
